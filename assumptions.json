@@ -1,0 +1,38 @@
+{
+  "_説明": "金額の単位は万円（今の物価・2026年基準）。この数字を書き換えて python build.py を実行すると、data/ のCSVが作り直されます。",
+  "base": {
+    "inflation": 0.02,
+    "ret": 0.04,
+    "start_assets": 300,
+    "house_price": 6000,
+    "down_ratio": 0.15,
+    "cost_ratio": 0.07,
+    "loan_rate": 0.010,
+    "loan_years": 35,
+    "single_cost": 210,
+    "couple_living": 300,
+    "living_rate": 0.35,
+    "child_living": 50,
+    "rent": 180,
+    "house_running": 45,
+    "wedding": 200,
+    "reform": 300,
+    "care": 500,
+    "old_living": 360,
+    "pension_w": 180,
+    "pension_h": 228,
+    "pension_slide": 0.85,
+    "pension_net": 0.90,
+    "retire_w": 1500,
+    "retire_h": 2000,
+    "juku": 50
+  },
+  "income_wife": {"25": 450, "30": 540, "35": 610, "40": 670, "45": 720, "50": 750, "64": 750},
+  "income_husband": {"25": 500, "30": 640, "35": 780, "40": 900, "45": 980, "50": 1030, "63": 1050},
+  "scenarios": {
+    "kenjitsu": {"name": "堅実", "living_desc": "世帯手取りの30%", "old_desc": "月26万円（統計平均並み）", "override": {"living_rate": 0.30, "old_living": 312}},
+    "hyojun":   {"name": "標準", "living_desc": "世帯手取りの35%", "old_desc": "月30万円", "override": {}},
+    "yutori":   {"name": "ゆとり", "living_desc": "世帯手取りの45%", "old_desc": "月40万円", "override": {"living_rate": 0.45, "old_living": 480}}
+  },
+  "main_scenario": "hyojun"
+}
