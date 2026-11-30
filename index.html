@@ -10,9 +10,9 @@
 --cds-font-size-caption:12.5px;--cds-font-size-body:15px;--cds-font-size-heading:18px;--cds-font-size-title:28px;--cds-font-weight-medium:600;
 --cds-gap-xs:4px;--cds-gap-sm:8px;--cds-gap-md:12px;--cds-gap-lg:16px;--cds-gap-xl:32px;--cds-pad-sm:6px;--cds-pad-md:10px;--cds-pad-lg:16px;--cds-radius:10px;
 --cds-chart-grid:#eaeef2;--cds-chart-axis:#8c959f;--cds-chart-reference:#afb8c1;--cds-text-secondary:#656d76;--cds-surface-popover:#ffffff;--cds-border:#d0d7de;--cds-shadow-popover:0 4px 14px rgba(0,0,0,.12);
---s0:#2f6fde;--s1:#e08a1e;--s2:#8250df}
+--s0:#2f6fde;--s1:#e08a1e;--s2:#8250df;--s3:#1f9e89}
 @media (prefers-color-scheme: dark){:root{--color-fg:#e6edf3;--color-fg-muted:#9198a1;--color-bg:#0d1117;--color-panel:#161b22;--color-border-line:#30363d;--color-ok:#3fb950;--color-bad:#f85149;
---cds-chart-grid:#21262d;--cds-chart-axis:#6e7681;--cds-chart-reference:#484f58;--cds-text-secondary:#9198a1;--cds-surface-popover:#161b22;--cds-border:#30363d;--s0:#6ea8fe;--s1:#f0a446;--s2:#b392f0}}
+--cds-chart-grid:#21262d;--cds-chart-axis:#6e7681;--cds-chart-reference:#484f58;--cds-text-secondary:#9198a1;--cds-surface-popover:#161b22;--cds-border:#30363d;--s0:#6ea8fe;--s1:#f0a446;--s2:#b392f0;--s3:#4fd1b5}}
 body{margin:0;background:var(--color-bg)}
 .wrap{max-width:1100px;margin:0 auto;padding:32px 20px 48px}
 .lp-foot{font-size:12px;color:var(--color-fg-muted);margin-top:8px}
@@ -47,6 +47,8 @@ body{margin:0;background:var(--color-bg)}
 .lp details summary{cursor:pointer;font-size:var(--cds-font-size-body);font-weight:var(--cds-font-weight-medium)}
 .lp details ul{font-size:var(--cds-font-size-caption);line-height:1.8;color:var(--color-fg);padding-left:1.2em}
 .lp-neg{color:var(--color-bad)}
+.lp-legend-group{margin-bottom:var(--cds-gap-xs);align-items:center}
+.lp-legend-group b{color:var(--color-fg);font-weight:var(--cds-font-weight-medium);min-width:6.5em}
 </style>
 </head>
 <body>
@@ -80,6 +82,30 @@ body{margin:0;background:var(--color-bg)}
     <div class="lp-chart" data-draw="bal" data-source="annual" role="img" aria-label="本人の保有額の推移を運用した場合と預金の場合で比べ、必要保有額と重ねたグラフ"></div>
   </section>
 
+  <section id="household">
+    <h2>世帯（夫婦合計）の収支（実質）</h2>
+    <p class="lp-sub">棒は世帯の収支（＝世帯で投資に回せる額）を、妻由来（本人の収支）と夫由来（夫の収支）に分けて積み上げています。共通の支出は毎年の手取り比率で按分しています。夫の25歳時点の貯蓄300万円と、結婚前の夫の支出（年250万円）は仮置きです。</p>
+    <div class="lp-legend"><span><i class="lp-sw" data-legend="0"></i>世帯の手取り収入</span><span><i class="lp-sw" data-legend="1"></i>世帯の支出</span><span><i class="lp-sw bar" data-legend="2"></i>妻由来の収支</span><span><i class="lp-sw bar" data-legend="3"></i>夫由来の収支</span><span><i class="lp-sw bar" data-legend="ev"></i>ライフイベント</span></div>
+    <div class="lp-chart" data-draw="hh-cf" data-source="household" role="img" aria-label="25歳から100歳までの世帯の手取り収入と支出、妻由来と夫由来に分けた年間収支の積み上げ棒グラフ"></div>
+  </section>
+
+  <section id="household-balance">
+    <h2>世帯の保有額の推移と必要保有額（実質）</h2>
+    <p class="lp-sub">夫婦の黒字をすべて年4%で運用した場合と、預金のまま（0%）の場合。点線は、その年に最低限持っていれば90歳まで世帯の資金が尽きない額です。</p>
+    <div class="lp-legend"><span><i class="lp-sw" data-legend="0"></i>運用した場合（年4%）</span><span><i class="lp-sw" data-legend="1"></i>預金のまま（0%）</span><span><i class="lp-sw dash" data-legend="2"></i>必要保有額（90歳まで）</span></div>
+    <div class="lp-chart" data-draw="hh-bal" data-source="household" role="img" aria-label="世帯の保有額の推移を運用した場合と預金の場合で比べ、必要保有額と重ねたグラフ"></div>
+  </section>
+
+
+  <section id="expense">
+    <h2>世帯の支出の内訳（実質）</h2>
+    <p class="lp-sub">世帯（夫婦合計）の支出を3つのグループに分けて積み上げています。①は毎年なだらかに続く生活費、②は子どもごとの教育費、③は住居費と一時的な大きな支出です。児童手当（グラフでは差し引いていません）は世帯の収入として別に受け取っています。車や病気の支出は今のペルソナ設定にないため入っていません。</p>
+    <div class="lp-legend lp-legend-group"><b>①生活費</b><span><i class="lp-sw bar" data-exlegend="couple"></i>夫婦の生活費</span><span><i class="lp-sw bar" data-exlegend="child"></i>子どもの生活費</span></div>
+    <div class="lp-legend lp-legend-group"><b>②教育費</b><span><i class="lp-sw bar" data-exlegend="son"></i>長男（学費・塾）</span><span><i class="lp-sw bar" data-exlegend="dau"></i>長女（学費・塾・下宿）</span></div>
+    <div class="lp-legend lp-legend-group"><b>③特別な支出</b><span><i class="lp-sw bar" data-exlegend="housing"></i>住居費（家賃・ローン返済・管理費等）</span><span><i class="lp-sw bar" data-exlegend="onetime"></i>一時費用（結婚・頭金・リフォーム・介護）</span></div>
+    <div class="lp-chart" data-draw="ex-chart" data-source="expense" role="img" aria-label="25歳から100歳までの世帯の支出を、生活費・子どもごとの教育費・住居費と一時費用に分けた積み上げ棒グラフ"></div>
+  </section>
+
   <section id="events">
     <h2>大きな支出を伴うライフイベントと必要資金（名目）</h2>
     <p class="lp-sub">世帯で必要な額と、収入比率で按分した本人負担分。その年の金額（物価上昇2%を反映）です。</p>
@@ -102,6 +128,18 @@ body{margin:0;background:var(--color-bg)}
     </div>
   </section>
 
+  <section id="income-detail">
+    <details>
+      <summary>年収と手取りの明細を見る（夫婦別・実質）</summary>
+      <div class="lp-tablewrap">
+        <table data-source="income" data-row-key="age">
+          <thead><tr><th data-field="age">妻の年齢</th><th data-field="husband_age">夫の年齢</th><th class="n" data-field="wife_gross_fulltime">妻 額面（フルタイム換算）</th><th class="n" data-field="wife_pay">妻 その年の給与</th><th class="n" data-field="wife_benefit">妻 給付（非課税）</th><th class="n" data-field="wife_net">妻 手取り</th><th data-field="wife_status">妻の勤務状況</th><th class="n" data-field="husband_gross">夫 額面</th><th class="n" data-field="husband_net">夫 手取り</th><th class="n" data-field="household_net">世帯の手取り</th></tr></thead>
+          <tbody data-draw="in-body"></tbody>
+        </table>
+      </div>
+    </details>
+  </section>
+
   <section id="annual-detail">
     <details>
       <summary>年ごとの明細を見る</summary>
@@ -120,12 +158,15 @@ body{margin:0;background:var(--color-bg)}
       <ul>
         <li>物価上昇率は年2%（マクロシナリオで差し替え）。収入・生活費・年金は物価に連動、住宅ローンの返済額は名目で一定。</li>
         <li>想定利回りは年4%（ポートフォリオ設計後に差し替え）。黒字はすべて投資、税金は考慮していません。</li>
-        <li>本人の年収（今の物価・額面）：25歳450万円→35歳610万円→50歳以降750万円、64歳まで勤務。夫：25歳時500万円→40歳900万円→50代1,050万円、本人64歳時に定年。手取りは額面の69〜78%。</li>
-        <li>育休の年（29歳・32歳）は通常の手取りの60%、時短勤務（30〜31歳、33〜37歳）は80%。</li>
+        <li>年収（今の物価・額面）：本人 25歳450万円→35歳610万円→50〜59歳750万円、60〜64歳650万円。夫 26歳500万円→41歳900万円→56〜59歳1,050万円、60〜64歳850万円（本人64歳の年に定年）。60歳以降の減額は役職定年・継続雇用を想定したモデル上の仮定で、統計値ではありません。実際は企業の制度によって異なります。</li>
+        <li>手取り：夫婦それぞれ、健康保険5.0%（40〜64歳は介護保険0.8%を加算）、厚生年金9.15%（標準報酬月額65万円・賞与1回150万円が上限）、雇用保険0.55%、所得税（基礎控除58万円）、住民税（基礎控除43万円・10%、前年の所得に課税）を差し引いて計算。賞与は年4か月分とし、扶養控除などは考慮していません。税率表は物価に連動すると仮定。</li>
+        <li>産休・育休の年（29歳・32歳）：出産手当金（98日・標準報酬の3分の2）と育児休業給付金（180日まで67%、以降50%）を非課税・社会保険料免除で計上し、給与は休業前の勤務分の賞与1回のみ。夫の育休は設定していないため、出生後休業支援給付金は含めていません。</li>
+        <li>時短勤務（30〜31歳、33〜37歳）：給与はフルタイムの80%。子が2歳になるまでの年（30歳・33歳）は育児時短就業給付金（時短中の月給の10%）を加算。</li>
         <li>生活費：独身期は年210万円。結婚後の夫婦の生活費は世帯手取りの35%（下限年300万円）＋子ども1人年50万円。家賃は年180万円（28〜30歳）。</li>
         <li>住宅：31歳で今の物価6,000万円の物件、頭金15%＋諸費用7%を現金で、35年ローン（変動金利1.0%で固定と仮定）。管理費・修繕積立金・固定資産税は年45万円。</li>
         <li>教育費：文部科学省「令和5年度子供の学習費調査」（公立小33.6万円、公立中54.2万円、公立高59.8万円、私立高103.0万円）と日本政策金融公庫「令和3年度教育費負担の実態調査」（私立文系・国公立の入学費用と在学費用、仕送り年95.8万円、自宅外通学の開始費用38.7万円）。私立高校は授業料支援45.7万円を差し引き、予備校は年50万円×3年（仮置き）。児童手当（3歳未満年18万円、3歳〜高校生年12万円）は世帯の支出から差し引き。</li>
-        <li>老後：夫婦の生活費は月30万円（住居費は別）。年金は本人年180万円・夫年228万円（今の物価・額面）を、マクロ経済スライドで85%、手取り90%として計上。退職金は本人1,500万円・夫2,000万円。</li>
+        <li>老後：夫婦の生活費は月30万円（住居費は別）。年金は本人年180万円・夫年228万円（今の物価・額面）。将来の水準を今の85%とするのは制度上決まった削減率ではなく、マクロ経済スライドを見込んだ独自の保守的な仮定です。手取りは額面の90%とする簡易設定（実際は公的年金等控除・税・介護保険料などで変わります）。</li>
+        <li>退職金：本人1,500万円・夫2,000万円（額面）。勤続約43年の退職所得控除（約2,400万円）の範囲内のため、手取り＝額面として計上。厚生労働省「令和5年就労条件総合調査」の大卒定年退職者の平均は1,896万円（1,000人以上の企業は2,191万円）で、企業規模や制度によって差があります。</li>
         <li>一時費用：結婚200万円（28歳）、リフォーム300万円（60歳）、介護費用500万円（80歳）。</li>
         <li>NISAへの投資は年360万円・生涯1,800万円まで。超える黒字は課税口座か預金になります。</li>
       </ul>
@@ -139,11 +180,129 @@ body{margin:0;background:var(--color-bg)}
 <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
 <script>
 (function(){
-  const COLORS=['var(--s0)','var(--s1)','var(--s2)'];
+  const COLORS=['var(--s0)','var(--s1)','var(--s2)','var(--s3)'];
+  const fmtE = d3.format(',.0f');
+  const EX = [
+    {k: 'couple_living', key: 'couple', label: '夫婦の生活費', c: 0, o: 0.95},
+    {k: 'child_living', key: 'child', label: '子どもの生活費', c: 0, o: 0.5},
+    {k: 'edu_son', key: 'son', label: '長男の教育費', c: 1, o: 0.95},
+    {k: 'edu_dau', key: 'dau', label: '長女の教育費', c: 1, o: 0.5},
+    {k: 'housing', key: 'housing', label: '住居費', c: 2, o: 0.95},
+    {k: 'onetime', key: 'onetime', label: '一時費用', c: 2, o: 0.5}
+  ];
+  function exLegend(C){
+    document.querySelectorAll('[data-exlegend]').forEach((el) => {
+      const s = EX.find((e) => e.key === el.getAttribute('data-exlegend')); if (!s) return;
+      el.style.background = C(s.c); el.style.opacity = s.o;
+    });
+  }
+  function drawEx(el, data, C){
+    el.replaceChildren();
+    const R = data.map((d) => { const o = {...d, age: +d.age}; EX.forEach((e) => { o[e.k] = +d[e.k] || 0; }); o.total = +d.total_gross || 0; o.jidou = +d.jidou || 0; return o; });
+    const W = el.clientWidth || 600, H = 340, m = {t: 12, r: 12, b: 28, l: 52};
+    const x = d3.scaleBand().domain(R.map((d) => d.age)).range([m.l + 16, W - m.r]).padding(0.15);
+    const y = d3.scaleLinear().domain([0, d3.max(R, (d) => d.total)]).nice().range([H - m.b, m.t]);
+    const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).attr('role','img').attr('aria-label','世帯の支出の内訳のグラフ');
+    svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(6).tickSize(-(W - m.l - m.r)).tickFormat(fmtE))
+      .call((g) => { g.select('.domain').remove(); g.selectAll('line').style('stroke','var(--cds-chart-grid)'); g.selectAll('text').style('fill','var(--cds-text-secondary)'); });
+    svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).tickValues(R.map((d) => d.age).filter((a) => a % (W < 760 ? 10 : 5) === 0)).tickFormat((a) => a + '歳').tickSize(3))
+      .call((g) => { g.select('.domain').style('stroke','var(--cds-chart-axis)'); g.selectAll('line').style('stroke','var(--cds-chart-axis)'); g.selectAll('text').style('fill','var(--cds-text-secondary)'); });
+    const stack = d3.stack().keys(EX.map((e) => e.k))(R);
+    stack.forEach((layer, i) => {
+      const e = EX[i];
+      svg.append('g').selectAll('rect').data(layer).join('rect')
+        .attr('x', (d) => x(d.data.age)).attr('width', x.bandwidth())
+        .attr('y', (d) => y(d[1])).attr('height', (d) => Math.max(0, y(d[0]) - y(d[1])))
+        .style('fill', C(e.c)).style('opacity', e.o);
+    });
+    const tip = document.createElement('div'); tip.className = 'lp-tip'; tip.hidden = true; el.appendChild(tip);
+    svg.append('g').selectAll('rect').data(R).join('rect').attr('x', (d) => x(d.age)).attr('width', x.step()).attr('y', m.t).attr('height', H - m.t - m.b).style('fill','transparent')
+      .on('mousemove', (ev, d) => {
+        tip.replaceChildren();
+        const lines = [{t: `${d.age}歳（${d.year}年） 合計 ${fmtE(d.total)}万円`, cls: 't'}]
+          .concat(EX.filter((e) => d[e.k] > 0).map((e) => ({t: `${e.label} ${fmtE(d[e.k])}万円`})))
+          .concat(d.jidou > 0 ? [{t: `（児童手当 ${fmtE(d.jidou)}万円を別途受給）`, cls: 'e'}] : [])
+          .concat(d.event ? [{t: d.event, cls: 'e'}] : []);
+        lines.forEach((l) => { const div = document.createElement('div'); if (l.cls) div.className = l.cls; div.textContent = l.t; tip.appendChild(div); });
+        tip.hidden = false;
+        const cx = x(d.age) + x.bandwidth() / 2, w = el.clientWidth, tw = tip.offsetWidth;
+        tip.style.left = Math.max(0, Math.min(w - tw, cx + 12)) + 'px'; tip.style.top = '8px';
+      })
+      .on('mouseleave', () => { tip.hidden = true; });
+  }
+
+  const fmtH = d3.format(',.0f');
+  const numH = (v) => (v === null || v === undefined || v === '') ? null : +v;
+  const KEYS = ['age','w_income_real','h_income_real','hh_income_real','hh_cost_real','w_surplus_real','h_surplus_real','hh_surplus_real','hh_bal_invest_real','hh_bal_cash_real','hh_need90_real'];
+  const prep = (data) => data.map((d) => { const o = {...d}; KEYS.forEach((k) => { o[k] = numH(d[k]); }); return o; });
+  function tipH(el){ const t = document.createElement('div'); t.className = 'lp-tip'; t.hidden = true; el.appendChild(t); return t; }
+  function showH(el, tip, x, lines){
+    tip.replaceChildren();
+    lines.forEach((l, i) => { const d = document.createElement('div'); d.className = i === 0 ? 't' : (l.ev ? 'e' : ''); d.textContent = l.text; tip.appendChild(d); });
+    tip.hidden = false;
+    const w = el.clientWidth, tw = tip.offsetWidth;
+    tip.style.left = Math.max(0, Math.min(w - tw, x + 12)) + 'px'; tip.style.top = '8px';
+  }
+  function axes(svg, x, y, W, H, m, xTicks, isBand){
+    svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(6).tickSize(-(W - m.l - m.r)).tickFormat(fmtH))
+      .call((g) => { g.select('.domain').remove(); g.selectAll('line').style('stroke','var(--cds-chart-grid)'); g.selectAll('text').style('fill','var(--cds-text-secondary)'); });
+    svg.append('g').attr('transform', `translate(0,${H - m.b})`).call((isBand ? d3.axisBottom(x) : d3.axisBottom(x)).tickValues(xTicks).tickFormat((a) => a + '歳').tickSize(3))
+      .call((g) => { g.select('.domain').style('stroke','var(--cds-chart-axis)'); g.selectAll('line').style('stroke','var(--cds-chart-axis)'); g.selectAll('text').style('fill','var(--cds-text-secondary)'); });
+  }
+  function drawHHCF(el, R, C){
+    el.replaceChildren();
+    const W = el.clientWidth || 600, H = 340, m = {t: 12, r: 12, b: 28, l: 52};
+    const x = d3.scaleBand().domain(R.map((d) => d.age)).range([m.l, W - m.r]).padding(0.15);
+    const stacks = R.map((d) => { let pos = 0, neg = 0; return [['w', d.w_surplus_real, 2], ['h', d.h_surplus_real, 3]].map(([k, v, c]) => {
+      let y0, y1; if (v >= 0) { y0 = pos; y1 = pos + v; pos += v; } else { y0 = neg; y1 = neg + v; neg += v; }
+      return {d, k, v, c, y0, y1}; }); });
+    const segs = stacks.flat();
+    const lo = d3.min(segs, (s) => Math.min(s.y0, s.y1, 0)), hi = d3.max(R, (d) => Math.max(d.hh_income_real, d.hh_cost_real, Math.max(0, d.w_surplus_real) + Math.max(0, d.h_surplus_real)));
+    const y = d3.scaleLinear().domain([lo, hi]).nice().range([H - m.b, m.t]);
+    const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).attr('role','img').attr('aria-label','世帯の年間収支のグラフ');
+    axes(svg, x, y, W, H, m, R.map((d) => d.age).filter((a) => a % (W < 760 ? 10 : 5) === 0), true);
+    svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(0)).attr('y2', y(0)).style('stroke','var(--cds-chart-reference)');
+    svg.append('g').selectAll('rect').data(segs).join('rect')
+      .attr('x', (s) => x(s.d.age)).attr('width', x.bandwidth())
+      .attr('y', (s) => y(Math.max(s.y0, s.y1))).attr('height', (s) => Math.abs(y(s.y0) - y(s.y1)))
+      .style('fill', (s) => C(s.c)).style('opacity', (s) => s.v >= 0 ? 0.85 : 0.5);
+    const cx = (d) => x(d.age) + x.bandwidth() / 2;
+    [['hh_income_real', 0], ['hh_cost_real', 1]].forEach(([k, c]) => {
+      svg.append('path').datum(R).attr('fill','none').style('stroke', C(c)).attr('stroke-width', 2).attr('d', d3.line().x(cx).y((d) => y(d[k])));
+    });
+    svg.append('g').selectAll('circle').data(R.filter((d) => d.event)).join('circle').attr('cx', cx).attr('cy', m.t + 4).attr('r', 3.5).style('fill','var(--cds-chart-axis)');
+    const tip = tipH(el);
+    svg.append('g').selectAll('rect').data(R).join('rect').attr('x', (d) => x(d.age)).attr('width', x.step()).attr('y', m.t).attr('height', H - m.t - m.b).style('fill','transparent')
+      .on('mousemove', (ev, d) => showH(el, tip, cx(d), [
+        {text: `${d.age}歳（${d.year}年）`}, {text: `世帯の手取り収入 ${fmtH(d.hh_income_real)}万円（妻 ${fmtH(d.w_income_real)}・夫 ${fmtH(d.h_income_real)}）`},
+        {text: `世帯の支出 ${fmtH(d.hh_cost_real)}万円`}, {text: `世帯の収支 ${fmtH(d.hh_surplus_real)}万円（妻由来 ${fmtH(d.w_surplus_real)}・夫由来 ${fmtH(d.h_surplus_real)}）`}
+      ].concat(d.event ? [{text: d.event, ev: true}] : [])))
+      .on('mouseleave', () => { tip.hidden = true; });
+  }
+  function drawHHBal(el, R, C){
+    el.replaceChildren();
+    const W = el.clientWidth || 600, H = 320, m = {t: 12, r: 12, b: 28, l: 56};
+    const x = d3.scaleLinear().domain(d3.extent(R, (d) => d.age)).range([m.l + 18, W - m.r - 14]);
+    const y = d3.scaleLinear().domain([0, d3.max(R, (d) => Math.max(d.hh_bal_invest_real, d.hh_bal_cash_real, d.hh_need90_real))]).nice().range([H - m.b, m.t]);
+    const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).attr('role','img').attr('aria-label','世帯の保有額の推移のグラフ');
+    axes(svg, x, y, W, H, m, W < 760 ? d3.range(30, 101, 10) : d3.range(25, 101, 5), false);
+    [['hh_bal_invest_real', 0, null], ['hh_bal_cash_real', 1, null], ['hh_need90_real', 2, '5 4']].forEach(([k, c, da]) => {
+      const p = svg.append('path').datum(R.filter((d) => k !== 'hh_need90_real' || d.age <= 90)).attr('fill','none').style('stroke', C(c)).attr('stroke-width', 2).attr('d', d3.line().x((d) => x(d.age)).y((d) => y(d[k])));
+      if (da) p.attr('stroke-dasharray', da);
+    });
+    const tip = tipH(el);
+    const guide = svg.append('line').attr('y1', m.t).attr('y2', H - m.b).style('stroke','var(--cds-chart-reference)').style('opacity', 0);
+    svg.append('rect').attr('x', m.l).attr('y', m.t).attr('width', W - m.l - m.r).attr('height', H - m.t - m.b).style('fill','transparent')
+      .on('mousemove', (ev) => { const [mx] = d3.pointer(ev); const a = Math.round(x.invert(mx)); const d = R.find((r) => r.age === a); if (!d) return;
+        guide.attr('x1', x(a)).attr('x2', x(a)).style('opacity', 1);
+        showH(el, tip, x(a), [{text: `${d.age}歳（${d.year}年）`}, {text: `運用した場合 ${fmtH(d.hh_bal_invest_real)}万円`}, {text: `預金のまま ${fmtH(d.hh_bal_cash_real)}万円`}, {text: `必要保有額 ${fmtH(d.hh_need90_real)}万円`}].concat(d.event ? [{text: d.event, ev: true}] : [])); })
+      .on('mouseleave', () => { tip.hidden = true; guide.style('opacity', 0); });
+  }
+
   const fmt=d3.format(',.0f');
   const num=(v)=>(v===null||v===undefined||v==='')?null:+v;
   const D={};
-  const FILES=['annual','events','scenarios','headline'];
+  const FILES=['annual','events','scenarios','headline','household','income','expense'];
   Promise.all(FILES.map(f=>d3.csv('data/'+f+'.csv'))).then(res=>{FILES.forEach((f,i)=>D[f]=res[i]);drawAll();}).catch(()=>{document.querySelectorAll('[data-draw]').forEach(el=>{el.textContent='データを読み込めませんでした';});});
   function headline(m){const r=(D.headline||[]).find(d=>d.metric===m);return r?num(r.value):null;}
   function legend(){document.querySelectorAll('[data-legend]').forEach(el=>{const k=el.getAttribute('data-legend');const c=k==='ok'?'var(--color-ok)':k==='bad'?'var(--color-bad)':k==='ev'?'var(--cds-chart-axis)':COLORS[+k];if(el.classList.contains('dash'))el.style.borderColor=c;else el.style.background=c;});}
@@ -184,13 +343,18 @@ body{margin:0;background:var(--color-bg)}
   function drawAll(){
     [['hl-down','down_mine_nominal'],['hl-s20','surplus_20s_real'],['hl-need','need65_90_real'],['hl-need100','need65_100_real'],['c-s20','surplus_20s_real'],['c-down','down_mine_nominal'],['c-edu','edu_mine_nominal'],['c-need','need65_90_real'],['c-nisa','nisa_full_age']].forEach(([n,m])=>document.querySelectorAll(`[data-draw="${n}"]`).forEach(el=>{const v=headline(m);el.textContent=v===null?'—':fmt(v);}));
     legend();
+    exLegend(i=>COLORS[i]);
+    document.querySelectorAll('[data-draw="ex-chart"]').forEach(el=>drawEx(el,D.expense,i=>COLORS[i]));
     document.querySelectorAll('[data-draw="cf"]').forEach(drawCF);
     document.querySelectorAll('[data-draw="bal"]').forEach(drawBal);
+    document.querySelectorAll('[data-draw="hh-cf"]').forEach(el=>drawHHCF(el,prep(D.household),i=>COLORS[i]));
+    document.querySelectorAll('[data-draw="hh-bal"]').forEach(el=>drawHHBal(el,prep(D.household),i=>COLORS[i]));
     fillTable('ev-body','events',[['age'],['year'],['event',false,true],['household_nominal',true],['mine_nominal',true]]);
     fillTable('sc-body','scenarios',[['scenario'],['living'],['old_living'],['surplus_25_30',true],['surplus_31_40',true],['surplus_41_50',true],['surplus_51_64',true],['need_65_to90_real',true],['need_65_to100_real',true],['bal65_invest_real',true],['bal65_cash_real',true],['nisa_full_age',true]]);
     fillTable('an-body','annual',[['age'],['year'],['income_real',true],['cost_real',true],['surplus_real',true],['surplus_nominal',true],['nisa_nominal',true],['share_pct',true],['bal_invest_real',true],['need90_real',true],['event',false,true]]);
+    fillTable('in-body','income',[['age'],['husband_age'],['wife_gross_fulltime',true],['wife_pay',true],['wife_benefit',true],['wife_net',true],['wife_status',false,true],['husband_gross',true],['husband_net',true],['household_net',true]]);
   }
-  let t;window.addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(()=>{if(D.annual){document.querySelectorAll('[data-draw="cf"]').forEach(drawCF);document.querySelectorAll('[data-draw="bal"]').forEach(drawBal);}},150);});
+  let t;window.addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(()=>{if(D.annual){document.querySelectorAll('[data-draw="cf"]').forEach(drawCF);document.querySelectorAll('[data-draw="bal"]').forEach(drawBal);document.querySelectorAll('[data-draw="hh-cf"]').forEach(el=>drawHHCF(el,prep(D.household),i=>COLORS[i]));document.querySelectorAll('[data-draw="hh-bal"]').forEach(el=>drawHHBal(el,prep(D.household),i=>COLORS[i]));document.querySelectorAll('[data-draw="ex-chart"]').forEach(el=>drawEx(el,D.expense,i=>COLORS[i]));}},150);});
 })();
 </script>
 

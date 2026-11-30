@@ -28,6 +28,27 @@ with open('data/annual.csv','w',newline='',encoding='utf-8') as fp:
     for a in range(25,101):
         r=R[a]; d=f(a)
         w.writerow([a,r['year'],round(r['w_income']/d),round(r['my_cost']/d),round(r['surplus']/d),round(r['surplus']),round(r['nisa']),round(r['share']*100) if a>=28 else '',round(r['bal_invest']/d),round(r['bal_cash']/d),round(r['need90']/d),r['event']])
+# household (メインシナリオ)
+with open('data/household.csv','w',newline='',encoding='utf-8') as fp:
+    w=csv.writer(fp); w.writerow(['age','year','w_income_real','h_income_real','hh_income_real','hh_cost_real','w_surplus_real','h_surplus_real','hh_surplus_real','hh_bal_invest_real','hh_bal_cash_real','hh_need90_real','event'])
+    for a in range(25,101):
+        r=R[a]; d=f(a)
+        w.writerow([a,r['year'],round(r['w_income']/d),round(r['h_income']/d),round((r['w_income']+r['h_income'])/d),round((r['my_cost']+r['h_cost'])/d),round(r['surplus']/d),round(r['h_surplus']/d),round(r['hh_surplus']/d),round(r['hh_bal_invest']/d),round(r['hh_bal_cash']/d),round(r['hh_need90']/d),r['event']])
+# expense breakdown (世帯の支出内訳、実質)
+with open('data/expense.csv','w',newline='',encoding='utf-8') as fp:
+    w=csv.writer(fp); w.writerow(['age','year','couple_living','child_living','edu_son','edu_dau','housing','onetime','jidou','total_gross','event'])
+    for a in range(25,101):
+        r=R[a]; d=f(a)
+        vals=[r['c_couple'],r['c_child'],r['c_edu_son'],r['c_edu_dau'],r['c_housing'],r['c_onetime']]
+        w.writerow([a,r['year']]+[round(v/d) for v in vals]+[round(r['c_jidou']/d),round(sum(vals)/d),r['event']])
+# income detail (年収と手取りの明細、実質)
+import income as _inc
+INC=_inc.build(A)
+with open('data/income.csv','w',newline='',encoding='utf-8') as fp:
+    w=csv.writer(fp); w.writerow(['age','husband_age','wife_gross_fulltime','wife_pay','wife_benefit','wife_net','wife_status','husband_gross','husband_net','household_net'])
+    for a in range(25,66):
+        r=INC[a]
+        w.writerow([a,a+1,round(r['w_gross_full']),round(r['w_pay']),round(r['w_benefit']),round(r['w_net']),r['w_memo'] if a<=64 else '退職（前年分の住民税のみ）',round(r['h_gross']),round(r['h_net']),round(r['w_net']+r['h_net'])])
 # events
 ev=[]
 def add(age_from,age_to,name,hh_fn):

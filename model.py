@@ -16,15 +16,8 @@ def interp(pts, a):
     if a>=ks[-1]: return pts[ks[-1]]
     for x0,x1 in zip(ks,ks[1:]):
         if x0<=a<=x1: return pts[x0]+(pts[x1]-pts[x0])*(a-x0)/(x1-x0)
-W_INC={int(k):v for k,v in A['income_wife'].items()}
-H_INC={int(k):v for k,v in A['income_husband'].items()}  # 妻の年齢基準（夫は+1歳）
-def net(g):
-    r=0.78 if g<=500 else 0.75 if g<=800 else 0.72 if g<=1000 else 0.69
-    return g*r
-def w_factor(a):
-    if a in (29,32): return 0.6
-    if 30<=a<=31 or 33<=a<=37: return 0.8
-    return 1.0
+import income
+INC=income.build(A)  # 妻25〜65歳の妻・夫の手取り（実質、税・社会保険料・育児給付を個別計算）
 def edu(child_age, kind):
     a=child_age
     if a<6: return 0
@@ -50,12 +43,9 @@ for a in range(25,101):
     t=a-25; f=(1+i)**t; yr=2026+t
     ev=[]
     # 収入（名目・手取り）
-    if a<=64:
-        w_net=net(interp(W_INC,a))*w_factor(a)*f
-    else: w_net=0
-    if a<=63:
-        h_net=net(interp(H_INC,a))*f
-    else: h_net=0
+    inc=INC.get(a)
+    w_net=(inc['w_net'] if inc and a<=65 else 0)*f
+    h_net=(inc['h_net'] if inc and a<=64 else 0)*f
     lump_w = P['retire_w']*f if a==65 else 0
     lump_h = P['retire_h']*f if a==64 else 0
     pen_w = P['pension_w']*P['pension_slide']*P['pension_net']*f if a>=65 else 0
@@ -67,7 +57,7 @@ for a in range(25,101):
     kids=[c for c in (son,dau) if 0<=c<=21]
     common=0; housing=0; education=0; onetime=0
     if married:
-        if a<=64 and (h_net>0 or w_net>0) and a<65:
+        if a<=64:
             living=max(P['couple_living'], P['living_rate']*(w_net+h_net)/f)+P['child_living']*len(kids)
         else:
             living=P['old_living']
@@ -90,8 +80,13 @@ for a in range(25,101):
         common_total=common+housing+education+onetime-jd
         share = w_tot/(w_tot+h_tot) if (w_tot+h_tot)>0 else 0.5
         my_cost=common_total*share
+        child_liv=P['child_living']*len(kids)*f if a<=64 else 0
+        comp=dict(c_couple=common-child_liv, c_child=child_liv,
+                  c_edu_son=(edu(son,'son') if son>=0 else 0)*f, c_edu_dau=(edu(dau,'dau') if dau>=0 else 0)*f,
+                  c_housing=housing, c_onetime=onetime, c_jidou=jd)
     else:
         share=1.0; common_total=P['single_cost']*f; my_cost=common_total; jd=0
+        comp=dict(c_couple=(P['single_cost']+P['h_single_cost'])*f, c_child=0, c_edu_son=0, c_edu_dau=0, c_housing=0, c_onetime=0, c_jidou=0)
     if a==29: ev.append("第一子（長男）誕生・育休")
     if a==30: ev.append("復帰・時短勤務")
     if a==32: ev.append("第二子（長女）誕生・育休")
@@ -107,21 +102,25 @@ for a in range(25,101):
     if a==90: ev.append("想定寿命")
     my_income=w_tot+lump_w
     surplus=my_income-my_cost
-    rows.append(dict(age=a,year=yr,w_income=round(my_income,1),h_income=round(h_tot+lump_h,1),
+    h_income=h_tot+lump_h
+    h_cost=(common_total-my_cost) if married else P['h_single_cost']*f
+    h_surplus=h_income-h_cost
+    rows.append(dict(age=a,year=yr,w_income=round(my_income,1),h_income=round(h_income,1),
+        h_cost=round(h_cost,1),h_surplus=round(h_surplus,1),
         share=round(share,3),household_cost=round(common_total if married else 0,1),
         housing=round(housing if married else 0,1),education=round(education if married else 0,1),
-        my_cost=round(my_cost,1),surplus=round(surplus,1),event="・".join(ev)))
+        my_cost=round(my_cost,1),surplus=round(surplus,1),**{k:round(v,1) for k,v in comp.items()},event="・".join(ev)))
 # 保有額の推移と必要保有額
-def project(r):
-    b=P['start_assets']; out=[]
+def project(r,key='surplus',start=None):
+    b=P['start_assets'] if start is None else start; out=[]
     for row in rows:
-        out.append(b); b=(b+row['surplus'])*(1+r)
+        out.append(b); b=(b+row[key])*(1+r)
     return out
-def need(r,end):
+def need(r,end,key='surplus'):
     n=0; res={}
     for row in reversed(rows):
         if row['age']>end: continue
-        n=max(0,n/(1+r)-row['surplus']); res[row['age']]=n
+        n=max(0,n/(1+r)-row[key]); res[row['age']]=n
     return res
 cum=P['start_assets']*0; cum=0
 for row in rows:
@@ -131,5 +130,11 @@ for k,row in enumerate(rows):
     row['bal_invest']=round(pr[k]); row['bal_cash']=round(p0[k])
     row['need90']=round(n90.get(row['age'],0)); row['need100']=round(n100.get(row['age'],0))
     f=(1+P['inflation'])**(row['age']-25); row['defl']=f
+# 世帯（夫婦合計）
+for row in rows: row['hh_surplus']=round(row['surplus']+row['h_surplus'],1)
+hstart=P['start_assets']+P['h_start_assets']
+hpr=project(P['ret'],'hh_surplus',hstart); hp0=project(0.0,'hh_surplus',hstart); hn90=need(P['ret'],90,'hh_surplus')
+for k,row in enumerate(rows):
+    row['hh_bal_invest']=round(hpr[k]); row['hh_bal_cash']=round(hp0[k]); row['hh_need90']=round(hn90.get(row['age'],0))
 os.makedirs(os.path.dirname(OUT),exist_ok=True)
 json.dump(rows,open(OUT,'w',encoding='utf-8'),ensure_ascii=False)
