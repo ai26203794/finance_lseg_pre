@@ -22,99 +22,66 @@ S={k:v['name'] for k,v in A['scenarios'].items()}
 data={k:{r['age']:r for r in json.load(open(f'output/rows_{k}.json',encoding='utf-8'))} for k in S}
 R=data[A['main_scenario']]
 f=lambda a:(1+i)**(a-25)
-def both(v, a):
-    """名目値 v（その年の金額）から [実質, 名目] を返す"""
-    return [round(v/f(a)), round(v)]
-# annual（本人分・メインシナリオ）
+# annual (標準)
 with open('data/annual.csv','w',newline='',encoding='utf-8') as fp:
-    w=csv.writer(fp)
-    keys=[('income','w_income'),('cost','my_cost'),('surplus','surplus'),('nisa','nisa'),('bal_invest','bal_invest'),('bal_cash','bal_cash'),('need90','need90')]
-    w.writerow(['age','year','share_pct']+[f'{k}_{m}' for k,_ in keys for m in ('real','nom')]+['event'])
+    w=csv.writer(fp); w.writerow(['age','year','income_real','cost_real','surplus_real','surplus_nominal','nisa_nominal','share_pct','bal_invest_real','bal_cash_real','need90_real','event'])
     for a in range(25,101):
-        r=R[a]
-        w.writerow([a,r['year'],round(r['share']*100) if a>=28 else '']+sum((both(r[src],a) for _,src in keys),[])+[r['event']])
-# household（世帯・メインシナリオ）
+        r=R[a]; d=f(a)
+        w.writerow([a,r['year'],round(r['w_income']/d),round(r['my_cost']/d),round(r['surplus']/d),round(r['surplus']),round(r['nisa']),round(r['share']*100) if a>=28 else '',round(r['bal_invest']/d),round(r['bal_cash']/d),round(r['need90']/d),r['event']])
+# household (メインシナリオ)
 with open('data/household.csv','w',newline='',encoding='utf-8') as fp:
-    w=csv.writer(fp)
-    cols=['w_income','h_income','hh_income','hh_cost','w_surplus','h_surplus','hh_surplus','hh_bal_invest','hh_bal_cash','hh_need90']
-    w.writerow(['age','year']+[f'{k}_{m}' for k in cols for m in ('real','nom')]+['event'])
+    w=csv.writer(fp); w.writerow(['age','year','w_income_real','h_income_real','hh_income_real','hh_cost_real','w_surplus_real','h_surplus_real','hh_surplus_real','hh_bal_invest_real','hh_bal_cash_real','hh_need90_real','event'])
     for a in range(25,101):
-        r=R[a]
-        vals={'w_income':r['w_income'],'h_income':r['h_income'],'hh_income':r['w_income']+r['h_income'],'hh_cost':r['my_cost']+r['h_cost'],
-              'w_surplus':r['surplus'],'h_surplus':r['h_surplus'],'hh_surplus':r['hh_surplus'],'hh_bal_invest':r['hh_bal_invest'],'hh_bal_cash':r['hh_bal_cash'],'hh_need90':r['hh_need90']}
-        w.writerow([a,r['year']]+sum((both(vals[k],a) for k in cols),[])+[r['event']])
-# expense（世帯の支出内訳）
+        r=R[a]; d=f(a)
+        w.writerow([a,r['year'],round(r['w_income']/d),round(r['h_income']/d),round((r['w_income']+r['h_income'])/d),round((r['my_cost']+r['h_cost'])/d),round(r['surplus']/d),round(r['h_surplus']/d),round(r['hh_surplus']/d),round(r['hh_bal_invest']/d),round(r['hh_bal_cash']/d),round(r['hh_need90']/d),r['event']])
+# expense breakdown (世帯の支出内訳、実質)
 with open('data/expense.csv','w',newline='',encoding='utf-8') as fp:
-    w=csv.writer(fp)
-    cols=[('couple_living','c_couple'),('child_living','c_child'),('edu_son','c_edu_son'),('edu_dau','c_edu_dau'),('housing','c_housing'),('onetime','c_onetime'),('medical','c_medical'),('care','c_care'),('jidou','c_jidou')]
-    w.writerow(['age','year']+[f'{k}_{m}' for k,_ in cols for m in ('real','nom')]+['total_real','total_nom','event'])
+    w=csv.writer(fp); w.writerow(['age','year','couple_living','child_living','edu_son','edu_dau','housing','onetime','jidou','total_gross','event'])
     for a in range(25,101):
-        r=R[a]; tot=sum(r[src] for k,src in cols if k!='jidou')
-        w.writerow([a,r['year']]+sum((both(r[src],a) for _,src in cols),[])+both(tot,a)+[r['event']])
-# income detail（年収と手取りの明細）
+        r=R[a]; d=f(a)
+        vals=[r['c_couple'],r['c_child'],r['c_edu_son'],r['c_edu_dau'],r['c_housing'],r['c_onetime']]
+        w.writerow([a,r['year']]+[round(v/d) for v in vals]+[round(r['c_jidou']/d),round(sum(vals)/d),r['event']])
+# income detail (年収と手取りの明細、実質)
 import income as _inc
 INC=_inc.build(A)
 with open('data/income.csv','w',newline='',encoding='utf-8') as fp:
-    w=csv.writer(fp)
-    cols=['wife_gross_fulltime','wife_pay','wife_benefit','wife_net','husband_gross','husband_net','household_net']
-    w.writerow(['age','husband_age','year','wife_status']+[f'{k}_{m}' for k in cols for m in ('real','nom')])
+    w=csv.writer(fp); w.writerow(['age','husband_age','wife_gross_fulltime','wife_pay','wife_benefit','wife_net','wife_status','husband_gross','husband_net','household_net'])
     for a in range(25,66):
         r=INC[a]
-        vals={'wife_gross_fulltime':r['w_gross_full'],'wife_pay':r['w_pay'],'wife_benefit':r['w_benefit'],'wife_net':r['w_net'],'husband_gross':r['h_gross'],'husband_net':r['h_net'],'household_net':r['w_net']+r['h_net']}
-        w.writerow([a,a+1,2026+a-25,r['w_memo'] if a<=64 else '退職（前年分の住民税のみ）']+sum(([round(vals[k]),round(vals[k]*f(a))] for k in cols),[]))
-# events（ライフイベントと必要資金）
+        w.writerow([a,a+1,round(r['w_gross_full']),round(r['w_pay']),round(r['w_benefit']),round(r['w_net']),r['w_memo'] if a<=64 else '退職（前年分の住民税のみ）',round(r['h_gross']),round(r['h_net']),round(r['w_net']+r['h_net'])])
+# events
 ev=[]
 def add(age_from,age_to,name,hh_fn):
-    rng=range(age_from,age_to+1)
-    hh_r=sum(hh_fn(a) for a in rng); hh_n=sum(hh_fn(a)*f(a) for a in rng)
-    my_r=sum(hh_fn(a)*R[a]['share'] for a in rng); my_n=sum(hh_fn(a)*f(a)*R[a]['share'] for a in rng)
-    ev.append([f"{age_from}" if age_from==age_to else f"{age_from}〜{age_to}",2026+age_from-25,name,round(hh_r),round(hh_n),round(my_r),round(my_n)])
+    hh=sum(hh_fn(a)*f(a) for a in range(age_from,age_to+1))
+    my=sum(hh_fn(a)*f(a)*R[a]['share'] for a in range(age_from,age_to+1))
+    ev.append([f"{age_from}" if age_from==age_to else f"{age_from}〜{age_to}",2026+age_from-25,name,round(hh),round(my)])
 add(28,28,'結婚費用',lambda a:B['wedding'])
-add(31,31,f"住宅購入の頭金＋諸費用（{A['house_desc']}、物件価格の{round((B['down_ratio']+B['cost_ratio'])*100)}%）",lambda a:B['house_price']*(B['down_ratio']+B['cost_ratio']))
+add(31,31,f"住宅購入の頭金＋諸費用（物件価格の{round((B['down_ratio']+B['cost_ratio'])*100)}%）",lambda a:B['house_price']*(B['down_ratio']+B['cost_ratio']))
 add(44,46,'長男 私立高校（授業料支援後）＋予備校3年',lambda a:edu(a-29,'son'))
 add(47,50,'長男 私立大学文系 4年（自宅通学）',lambda a:edu(a-29,'son'))
 add(47,49,'長女 公立高校＋予備校3年',lambda a:edu(a-32,'dau'))
 add(50,55,'長女 国立大学理系 6年（下宿・仕送り含む）',lambda a:edu(a-32,'dau'))
 add(60,60,'リフォーム',lambda a:B['reform'])
-def add_rows(a0,a1,name,key):
-    rng=range(a0,a1+1)
-    ev.append([f"{a0}〜{a1}",2026+a0-25,name,round(sum(R[a][key]/f(a) for a in rng)),round(sum(R[a][key] for a in rng)),
-               round(sum(R[a][key]*R[a]['share']/f(a) for a in rng)),round(sum(R[a][key]*R[a]['share'] for a in rng))])
-add_rows(65,90,'老後の医療費（夫婦・最悪シナリオ、90歳まで）','c_medical')
-add_rows(79,90,'介護（在宅→有料老人ホーム、夫婦・最悪シナリオ、90歳まで）','c_care')
+add(80,80,'介護費用（一時金）',lambda a:B['care'])
 with open('data/events.csv','w',newline='',encoding='utf-8') as fp:
-    w=csv.writer(fp); w.writerow(['age','year','event','household_real','household_nom','mine_real','mine_nom']); w.writerows(ev)
-# scenarios（生活水準3シナリオ）
+    w=csv.writer(fp); w.writerow(['age','year','event','household_nominal','mine_nominal']); w.writerows(ev)
+# scenarios
 with open('data/scenarios.csv','w',newline='',encoding='utf-8') as fp:
-    w=csv.writer(fp)
-    num=['surplus_25_30','surplus_31_40','surplus_41_50','surplus_51_64','need90','need100','bal65_invest','bal65_cash']
-    w.writerow(['scenario','living','old_living']+[f'{k}_{m}' for k in num for m in ('real','nom')]+['nisa_full_age'])
+    w=csv.writer(fp); w.writerow(['scenario','living','old_living','surplus_25_30','surplus_31_40','surplus_41_50','surplus_51_64','need_65_to90_real','need_65_to100_real','bal65_invest_real','bal65_cash_real','nisa_full_age'])
     desc={k:(v['living_desc'],v['old_desc']) for k,v in A['scenarios'].items()}
     for k,n in S.items():
         D=data[k]
-        def avg(lo,hi): return [round(sum(D[a]['surplus']/f(a) for a in range(lo,hi+1))/(hi-lo+1)), round(sum(D[a]['surplus'] for a in range(lo,hi+1))/(hi-lo+1))]
+        avg=lambda lo,hi:round(sum(D[a]['surplus']/f(a) for a in range(lo,hi+1))/(hi-lo+1))
         full=[a for a in range(25,101) if D[a]['nisa_cum']>=1800][0]
-        w.writerow([n,desc[k][0],desc[k][1]]+avg(25,30)+avg(31,40)+avg(41,50)+avg(51,64)+both(D[66]['need90'],66)+both(D[66]['need100'],66)+both(D[66]['bal_invest'],66)+both(D[66]['bal_cash'],66)+[full])
-# headline（ページ上部の主要な値）
-down_n=B['house_price']*(B['down_ratio']+B['cost_ratio'])*f(31)*R[31]['share']
-edu=[e for e in ev if e[2].startswith('長')]
-nisa_full=[a for a in range(25,101) if R[a]['nisa_cum']>=1800][0]
-H=[('down_mine',both(down_n,31)),('edu_mine',[sum(e[5] for e in edu),sum(e[6] for e in edu)]),
-   ('need65_90',both(R[66]['need90'],66)),('need65_100',both(R[66]['need100'],66)),
-   ('surplus_20s',[round(sum(R[a]['surplus']/f(a) for a in range(25,31))/6),round(sum(R[a]['surplus'] for a in range(25,31))/6)]),
-   ('nisa_full_age',[nisa_full,nisa_full])]
+        w.writerow([n,desc[k][0],desc[k][1],avg(25,30),avg(31,40),avg(41,50),avg(51,64),round(D[66]['need90']/f(66)),round(D[66]['need100']/f(66)),round(D[66]['bal_invest']/f(66)),round(D[66]['bal_cash']/f(66)),full])
+# headline
+my_down=round(B['house_price']*(B['down_ratio']+B['cost_ratio'])*f(31)*R[31]['share'])
+edu_my=sum(e[4] for e in ev if '長' in e[2])
 with open('data/headline.csv','w',newline='',encoding='utf-8') as fp:
-    w=csv.writer(fp); w.writerow(['metric','mode','value'])
-    for m,(r_,n_) in H: w.writerow([m,'real',r_]); w.writerow([m,'nom',n_])
-# houses（住宅購入のイメージ：2026年に販売中の物件例など。手入力の参考データ）
-HOUSES=[
- ['さいたま市南区（武蔵浦和）','想定（採用）','新築 5,400万円台〜7,600万円台','3LDK・約56〜66㎡','JR埼京線で池袋19分・新宿24分','アットホーム（2026年販売物件）'],
- ['川口市（東川口）','候補','新築 5,800万円台〜7,500万円台','2LDK・3LDK・約65〜76㎡','埼玉高速鉄道・JR武蔵野線、駅徒歩3分','アットホーム（2026年販売物件）'],
- ['稲城市（南多摩・稲城）','候補（東京都下）','新築 4,498万円〜7,998万円','1LDK+2S〜4LDK・約57〜86㎡','京王相模原線・JR南武線','アットホーム（2026年販売物件）'],
- ['板橋区（東武練馬）','23区内の候補（狭め）','新築 5,900万円台〜8,900万円台','1LDK+S〜3LDK・約42〜66㎡','東武東上線で池袋へ2駅13分','アットホーム（2026年販売物件）'],
- ['江戸川区（西葛西）','23区内の候補（狭め）','新築 5,900万円台〜8,200万円台','3LDK・約55〜72㎡','東京メトロ東西線','アットホーム（2026年販売物件）'],
- ['横浜市（中古）','中古の候補','中古 70㎡換算の平均4,750万円','70〜80㎡・築浅も狙える','横浜・東京方面','野村の仲介+（2026年8月）'],
-]
-with open('data/houses.csv','w',newline='',encoding='utf-8') as fp:
-    w=csv.writer(fp); w.writerow(['area','position','price','size','access','source']); w.writerows(HOUSES)
+    w=csv.writer(fp); w.writerow(['metric','value'])
+    w.writerow(['down_mine_nominal',my_down]); w.writerow(['edu_mine_nominal',edu_my])
+    w.writerow(['need65_90_real',round(R[66]['need90']/f(66))]); w.writerow(['need65_100_real',round(R[66]['need100']/f(66))])
+    w.writerow(['surplus_20s_real',round(sum(R[a]['surplus']/f(a) for a in range(25,31))/6)])
+    w.writerow(['nisa_full_age',[a for a in range(25,101) if R[a]['nisa_cum']>=1800][0]])
+    w.writerow(['bal31_invest_real',round(R[31]['bal_invest']/f(31))])
 print('data/ にCSVを出力しました')

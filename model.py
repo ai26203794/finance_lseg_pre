@@ -40,7 +40,7 @@ def pmt(r,n,pv): return pv*r/(1-(1+r)**-n)
 rows=[]; i=P['inflation']
 loan_pay=None
 for a in range(25,101):
-    t=a-25; f=(1+i)**t; fL=(1+P['living_inflation'])**t; yr=2026+t
+    t=a-25; f=(1+i)**t; yr=2026+t
     ev=[]
     # 収入（名目・手取り）
     inc=INC.get(a)
@@ -62,24 +62,13 @@ for a in range(25,101):
         else:
             living=P['old_living']
         if a>=65: living=P['old_living']
-        # 老後の医療費・介護費（最悪シナリオ）：夫婦それぞれの年齢で計上
-        OW=A['old_age_worst']; med=0; care=0; n_fac=0
-        for age_p in (a, a+1):
-            if age_p>=65 and a>=65:
-                med+=interp({int(k):v for k,v in OW['medical'].items()}, age_p) if age_p<85 else OW['medical']['85']
-            if age_p>=OW['facility_from'] and a>=65:
-                care+=OW['facility_annual']+(OW['facility_entry'] if age_p==OW['facility_from'] else 0); n_fac+=1
-            elif age_p>=OW['home_care_from'] and a>=65:
-                care+=OW['home_care_annual']+(OW['home_care_onetime'] if age_p==OW['home_care_from'] else 0)
-        if n_fac==1: living*=1-OW['living_cut_one_in_facility']
-        if n_fac==2: living*=1-OW['living_cut_both_in_facility']
-        common+=living*fL
+        common+=living*f
         if a<31: housing=P['rent']*f
         else: housing=P['house_running']*f
         if a==31:
             price=P['house_price']*f
             down=price*(P['down_ratio']+P['cost_ratio'])
-            onetime+=down; ev.append(f"住宅購入：{A['house_desc']}（物件{price:,.0f}万円、頭金＋諸費用{down:,.0f}万円）")
+            onetime+=down; ev.append(f"住宅購入（物件{price:,.0f}万円、頭金＋諸費用{down:,.0f}万円）")
             loan_pay=pmt(P['loan_rate'],P['loan_years'],price*(1-P['down_ratio']))
         if loan_pay and 31<=a<=65: housing+=loan_pay
         e=(edu(son,'son') if son>=0 else 0)+(edu(dau,'dau') if dau>=0 else 0)
@@ -87,21 +76,17 @@ for a in range(25,101):
         jd=(jidou(son) if son>=0 else 0)+(jidou(dau) if dau>=0 else 0)
         if a==28: onetime+=P['wedding']*f; ev.append("結婚")
         if a==60: onetime+=P['reform']*f; ev.append("リフォーム")
-        if a==79: ev.append("夫が在宅介護に（最悪シナリオ）")
-        if a==80: ev.append("本人も在宅介護に（最悪シナリオ）")
-        if a==84: ev.append("夫が有料老人ホームに入居（最悪シナリオ）")
-        if a==85: ev.append("本人も有料老人ホームに入居（最悪シナリオ）")
-        medical=med*fL; caref=care*fL
-        common_total=common+housing+education+onetime+medical+caref-jd
+        if a==80: onetime+=P['care']*f; ev.append("介護費用（一時金）")
+        common_total=common+housing+education+onetime-jd
         share = w_tot/(w_tot+h_tot) if (w_tot+h_tot)>0 else 0.5
         my_cost=common_total*share
-        child_liv=P['child_living']*len(kids)*fL if a<=64 else 0
+        child_liv=P['child_living']*len(kids)*f if a<=64 else 0
         comp=dict(c_couple=common-child_liv, c_child=child_liv,
                   c_edu_son=(edu(son,'son') if son>=0 else 0)*f, c_edu_dau=(edu(dau,'dau') if dau>=0 else 0)*f,
-                  c_housing=housing, c_onetime=onetime, c_medical=medical, c_care=caref, c_jidou=jd)
+                  c_housing=housing, c_onetime=onetime, c_jidou=jd)
     else:
-        share=1.0; common_total=P['single_cost']*fL; my_cost=common_total; jd=0
-        comp=dict(c_couple=(P['single_cost']+P['h_single_cost'])*fL, c_child=0, c_edu_son=0, c_edu_dau=0, c_housing=0, c_onetime=0, c_medical=0, c_care=0, c_jidou=0)
+        share=1.0; common_total=P['single_cost']*f; my_cost=common_total; jd=0
+        comp=dict(c_couple=(P['single_cost']+P['h_single_cost'])*f, c_child=0, c_edu_son=0, c_edu_dau=0, c_housing=0, c_onetime=0, c_jidou=0)
     if a==29: ev.append("第一子（長男）誕生・育休")
     if a==30: ev.append("復帰・時短勤務")
     if a==32: ev.append("第二子（長女）誕生・育休")
