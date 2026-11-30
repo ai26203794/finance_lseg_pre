@@ -1,0 +1,59 @@
+"""page/body.html と page/core.js から、GitHub Pages用 index.html と claude.ai用 dashboard/index.html を生成します。
+使い方: python page/gen.py
+"""
+import os
+HERE=os.path.dirname(os.path.abspath(__file__)); ROOT=os.path.dirname(HERE)
+css=open(os.path.join(HERE,'style.css'),encoding='utf-8').read()
+gh_css=open(os.path.join(HERE,'style_github.css'),encoding='utf-8').read()
+body=open(os.path.join(HERE,'body.html'),encoding='utf-8').read()
+core=open(os.path.join(HERE,'core.js'),encoding='utf-8').read()
+FILES=['annual','events','scenarios','headline','household','income','expense','houses']
+dash=f'''<meta name="dash-one-writer">
+<meta name="dash-form" content="freeform">
+<style>
+{css}</style>
+{body}
+<script>
+(function(){{
+{core}
+  const get = (id) => dash.data(id);
+  Object.entries(DRAWS).forEach(([name, fn]) => dash.draw(name, (el) => fn(el, get, C)));
+  dash.onData(() => colorLegends(C));
+  document.querySelectorAll('[data-modetoggle]').forEach((sel) => sel.addEventListener('change', () => Object.keys(DRAWS).forEach((n) => dash.draw(n))));
+  document.querySelectorAll('[data-tgt-for]').forEach((cb) => cb.addEventListener('change', () => dash.draw(cb.getAttribute('data-tgt-for'))));
+}})();
+</script>
+'''
+gh=f'''<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ペルソナ1 ライフプラン試算</title>
+<style>{gh_css}{css}</style>
+</head>
+<body>
+<div class="wrap">
+{body}
+<p class="lp-foot">データ: このリポジトリの data/ フォルダのCSV（assumptions.json の前提で build.py が出力）。</p>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+<script>
+(function(){{
+{core}
+  const D = {{}}; let failed = false;
+  const FILES = {FILES!r};
+  const get = (id) => D[id] ? {{status: 'ok', data: D[id]}} : {{status: failed ? 'error' : 'loading', data: []}};
+  function renderAll(){{ Object.entries(DRAWS).forEach(([n, fn]) => document.querySelectorAll(`[data-draw="${{n}}"]`).forEach((el) => fn(el, get, C))); colorLegends(C); }}
+  renderAll();
+  Promise.all(FILES.map((f) => d3.csv('data/' + f + '.csv'))).then((res) => {{ FILES.forEach((f, i) => {{ D[f] = res[i]; }}); renderAll(); }}).catch(() => {{ failed = true; renderAll(); }});
+  document.querySelectorAll('[data-modetoggle], [data-tgt-for]').forEach((sel) => sel.addEventListener('change', renderAll));
+  let t; window.addEventListener('resize', () => {{ clearTimeout(t); t = setTimeout(renderAll, 150); }});
+}})();
+</script>
+</body>
+</html>
+'''
+open(os.path.join(ROOT,'dashboard','index.html'),'w',encoding='utf-8').write(dash)
+open(os.path.join(ROOT,'index.html'),'w',encoding='utf-8').write(gh)
+print('index.html と dashboard/index.html を生成しました')

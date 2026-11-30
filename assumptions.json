@@ -1,38 +1,130 @@
 {
-  "_説明": "金額の単位は万円（今の物価・2026年基準）。この数字を書き換えて python build.py を実行すると、data/ のCSVが作り直されます。",
-  "base": {
-    "inflation": 0.02,
-    "ret": 0.04,
-    "start_assets": 300,
-    "house_price": 6000,
-    "down_ratio": 0.15,
-    "cost_ratio": 0.07,
-    "loan_rate": 0.010,
-    "loan_years": 35,
-    "single_cost": 210,
-    "couple_living": 300,
-    "living_rate": 0.35,
-    "child_living": 50,
-    "rent": 180,
-    "house_running": 45,
-    "wedding": 200,
-    "reform": 300,
-    "care": 500,
-    "old_living": 360,
-    "pension_w": 180,
-    "pension_h": 228,
-    "pension_slide": 0.85,
-    "pension_net": 0.90,
-    "retire_w": 1500,
-    "retire_h": 2000,
-    "juku": 50
+ "_説明": "金額の単位は万円（今の物価・2026年基準）。この数字を書き換えて python build.py を実行すると、data/ のCSVが作り直されます。",
+ "base": {
+  "inflation": 0.02,
+  "ret": 0.04,
+  "start_assets": 300,
+  "h_start_assets": 300,
+  "house_price": 6000,
+  "down_ratio": 0.15,
+  "cost_ratio": 0.07,
+  "loan_rate": 0.01,
+  "loan_years": 35,
+  "single_cost": 210,
+  "h_single_cost": 250,
+  "couple_living": 300,
+  "living_rate": 0.35,
+  "child_living": 50,
+  "rent": 180,
+  "house_running": 45,
+  "wedding": 200,
+  "reform": 300,
+  "care": 0,
+  "pension_w": 180,
+  "pension_h": 228,
+  "pension_slide": 0.85,
+  "pension_net": 0.9,
+  "retire_w": 1500,
+  "retire_h": 2000,
+  "juku": 50,
+  "living_inflation": 0.02,
+  "car_price": 300,
+  "car_count": 4,
+  "car_from": 30,
+  "car_to": 74,
+  "car_upkeep": 35,
+  "travel": 40,
+  "travel_from": 28,
+  "travel_to": 84,
+  "lesson_monthly": 4,
+  "old_ratio": 0.8,
+  "old_base_from": 55,
+  "old_base_to": 59
+ },
+ "income_wife": {
+  "25": 450,
+  "30": 540,
+  "35": 610,
+  "40": 670,
+  "45": 720,
+  "50": 750,
+  "59": 750
+ },
+ "income_husband": {
+  "25": 500,
+  "30": 640,
+  "35": 780,
+  "40": 900,
+  "45": 980,
+  "50": 1030,
+  "55": 1050,
+  "58": 1050
+ },
+ "scenarios": {
+  "kenjitsu": {
+   "name": "堅実",
+   "living_desc": "世帯手取りの30%",
+   "old_desc": "現役（55〜59歳）の生活費・車・旅行の8割",
+   "override": {
+    "living_rate": 0.3
+   }
   },
-  "income_wife": {"25": 450, "30": 540, "35": 610, "40": 670, "45": 720, "50": 750, "64": 750},
-  "income_husband": {"25": 500, "30": 640, "35": 780, "40": 900, "45": 980, "50": 1030, "63": 1050},
-  "scenarios": {
-    "kenjitsu": {"name": "堅実", "living_desc": "世帯手取りの30%", "old_desc": "月26万円（統計平均並み）", "override": {"living_rate": 0.30, "old_living": 312}},
-    "hyojun":   {"name": "標準", "living_desc": "世帯手取りの35%", "old_desc": "月30万円", "override": {}},
-    "yutori":   {"name": "ゆとり", "living_desc": "世帯手取りの45%", "old_desc": "月40万円", "override": {"living_rate": 0.45, "old_living": 480}}
+  "hyojun": {
+   "name": "標準",
+   "living_desc": "世帯手取りの35%",
+   "old_desc": "現役（55〜59歳）の生活費・車・旅行の8割",
+   "override": {}
   },
-  "main_scenario": "hyojun"
+  "yutori": {
+   "name": "ゆとり",
+   "living_desc": "世帯手取りの45%",
+   "old_desc": "現役（55〜59歳）の生活費・車・旅行の8割",
+   "override": {
+    "living_rate": 0.45
+   }
+  }
+ },
+ "main_scenario": "hyojun",
+ "_年収の説明": "income_wife・income_husband は2026年の物価基準の額面年収（キーは妻の年齢、夫は+1歳）。間は直線補間。60歳以降は after60 の値（役職定年・継続雇用を想定したモデル上の仮定）。",
+ "wife_after60_age": 60,
+ "wife_after60": 650,
+ "husband_after60_age": 60,
+ "husband_after60": 850,
+ "leave_ages": [
+  29,
+  32
+ ],
+ "shorttime_benefit_ages": [
+  30,
+  33
+ ],
+ "shorttime_ages": [
+  30,
+  31
+ ],
+ "shorttime_ages2": [
+  33,
+  37
+ ],
+ "shorttime_pay_ratio": 0.8,
+ "husband_parental_leave": false,
+ "_生活費の物価上昇率": "living_inflation は生活費・医療費・介護費にかかる物価上昇率（CPI）。inflation（賃金・年金・一般物価）と別に設定でき、生活費だけ物価が速く上がるケースを試せる。",
+ "old_age_worst": {
+  "_説明": "老後の医療費・介護費（最悪シナリオ、1人あたり・2026年の物価基準・万円）。夫婦それぞれ自分の年齢で計上。",
+  "medical": {
+   "65": 10,
+   "75": 15,
+   "85": 20
+  },
+  "home_care_from": 80,
+  "home_care_annual": 64,
+  "home_care_onetime": 47,
+  "facility_from": 85,
+  "facility_annual": 234,
+  "facility_entry": 273,
+  "living_cut_one_in_facility": 0.25,
+  "living_cut_both_in_facility": 0.5
+ },
+ "house_desc": "さいたま市南区（JR埼京線・武蔵浦和駅）の新築3LDK・約65㎡",
+ "_車・旅行・習い事・老後の説明": "車：平均的な価格300万円の車を30代・40代・50代・60代に1台ずつ計4台買い、購入費を30〜74歳の45年間に均等に配分。維持費（税・保険・車検・駐車場・ガソリン等）は年35万円。旅行：年40万円（28〜84歳）。習い事：子ども1人月4万円（6〜14歳）。子供の学習費調査の学校外活動費の平均（公立小21.6万円・公立中35.6万円）と置き換え。老後（65歳〜）の生活費（車・旅行を含む）：55〜59歳の生活費＋車＋旅行の平均×old_ratio（8割）。"
 }
