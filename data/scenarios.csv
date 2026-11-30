@@ -1,4 +1,4 @@
-scenario,living,old_living,surplus_25_30,surplus_31_40,surplus_41_50,surplus_51_64,need_65_to90_real,need_65_to100_real,bal65_invest_real,bal65_cash_real,nisa_full_age
-堅実,世帯手取りの30%,月26万円（統計平均並み）,133,103,172,254,564,676,12349,6657,37
-標準,世帯手取りの35%,月30万円,132,87,145,229,987,1219,11231,6079,38
-ゆとり,世帯手取りの45%,月40万円,117,46,91,179,2046,2577,8627,4822,40
+scenario,living,old_living,surplus_25_30_real,surplus_25_30_nom,surplus_31_40_real,surplus_31_40_nom,surplus_41_50_real,surplus_41_50_nom,surplus_51_64_real,surplus_51_64_nom,need90_real,need90_nom,need100_real,need100_nom,bal65_invest_real,bal65_invest_nom,bal65_cash_real,bal65_cash_nom,nisa_full_age
+堅実,世帯手取りの30%,月26万円（統計平均並み）,133,139,103,135,172,255,254,485,1680,3783,2669,6010,12342,27796,6650,14977,37
+標準,世帯手取りの35%,月30万円,132,139,87,115,145,214,229,438,2058,4634,3106,6996,11223,25276,6071,13674,38
+ゆとり,世帯手取りの45%,月40万円,117,122,46,64,91,133,179,344,3002,6762,4200,9460,8619,19411,4815,10844,40
