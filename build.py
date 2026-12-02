@@ -117,4 +117,13 @@ HOUSES=[
 ]
 with open('data/houses.csv','w',newline='',encoding='utf-8') as fp:
     w=csv.writer(fp); w.writerow(['area','position','price','size','access','source']); w.writerows(HOUSES)
+# alloc（資産配分・妻・定年前）
+import alloc
+AR=alloc.run('hyojun')
+with open('data/alloc.csv','w',newline='',encoding='utf-8') as fp:
+    w=csv.writer(fp); ks=['surplus','invest','sell','safe_p','safe_i','nisa_p','nisa_g','tax_p','tax_g','total','safe','nisa','taxable']
+    w.writerow(['age','year','risky_pct']+[f'{k}_{m}' for k in ks for m in ('real','nom')]+['event'])
+    for o in AR:
+        o['safe']=o['safe_p']+o['safe_i']; o['nisa']=o['nisa_p']+o['nisa_g']; o['taxable']=o['tax_p']+o['tax_g']
+        w.writerow([o['age'],o['year'],round(100*(o['nisa']+o['taxable'])/o['total']) if o['total']>0 else '']+sum(([round(o[k]/o['defl']),round(o[k])] for k in ks),[])+[o['event']])
 print('data/ にCSVを出力しました')

@@ -1,0 +1,57 @@
+"""資産配分（妻・定年前）の試算。model.py の妻の年間収支（標準シナリオ）を使い、
+安全資産と危険資産（NISA＝非課税／課税口座）に分けて残高の内訳を出します。"""
+import json
+A=json.load(open('assumptions.json',encoding='utf-8'))
+P=A['alloc']
+TAX=0.20315
+
+def run(sc='hyojun'):
+    R=json.load(open(f'output/rows_{sc}.json',encoding='utf-8'))
+    s_p=float(A['base']['start_assets']) if 'start_assets' in A['base'] else 300.0; s_i=0.0
+    n_v=n_b=t_v=t_b=0.0
+    out=[]
+    for r in R:
+        a=r['age']
+        if a>P['to_age']: break
+        f=r['defl']; surplus=r['surplus']
+        plan=(P['monthly_before']*12 if a<P['switch_age'] else P['monthly_after']*12)*f if P.get('monthly_real') else (P['monthly_before']*12 if a<P['switch_age'] else P['monthly_after']*12)
+        safe=s_p+s_i
+        cash=safe+surplus
+        inv=min(plan,max(0.0,cash))
+        new_safe=cash-inv
+        sell_t=sell_n=0.0; tax_paid=0.0
+        if new_safe<0:
+            need=-new_safe
+            # 課税口座から先に売る（売却益に20.315%課税）
+            if t_v>0 and need>0:
+                gr=(t_v-t_b)/t_v if t_v>0 else 0
+                gross=min(t_v, need/(1-TAX*max(gr,0)))
+                tax=gross*max(gr,0)*TAX
+                t_b-=t_b*gross/t_v; t_v-=gross
+                need-=gross-tax; sell_t=gross; tax_paid=tax
+            if n_v>0 and need>0:
+                gross=min(n_v,need)
+                n_b-=n_b*gross/n_v; n_v-=gross
+                need-=gross; sell_n=gross
+            new_safe=-need if need>1e-9 else 0.0
+        # 安全資産の元本・利息を比例で増減
+        if safe>0 and new_safe<safe:
+            k=max(new_safe,0)/safe; s_p*=k; s_i*=k
+        elif new_safe>safe:
+            s_p+=new_safe-safe
+        if new_safe<=0: s_p=min(new_safe,0); s_i=0.0
+        # 危険資産への投資：NISA枠（年360万円・生涯1,800万円＝簿価）から先に
+        room=max(0.0,min(360.0,1800.0-n_b))
+        inv_n=min(inv,room); inv_t=inv-inv_n
+        n_v+=inv_n; n_b+=inv_n; t_v+=inv_t; t_b+=inv_t
+        # 1年間の運用
+        if s_p+s_i>0: s_i+=(s_p+s_i)*P['safe_rate']*(1-TAX)
+        n_v*=1+P['risky_rate']; t_v*=1+P['risky_rate']
+        out.append(dict(age=a,year=r['year'],event=r['event'],defl=f,surplus=surplus,invest=inv,invest_nisa=inv_n,invest_tax=inv_t,sell=sell_t+sell_n,tax_on_sale=tax_paid,
+            safe_p=s_p,safe_i=s_i,nisa_p=n_b,nisa_g=n_v-n_b,tax_p=t_b,tax_g=t_v-t_b,total=s_p+s_i+n_v+t_v))
+    return out
+
+if __name__=='__main__':
+    for o in run():
+        if o['age'] in (25,28,30,31,32,35,38,39,40,45,47,48,50,55,60,64):
+            f=o['defl']; print(o['age'],*[round(o[k]/f) for k in ('surplus','invest','sell','safe_p','safe_i','nisa_p','nisa_g','tax_p','tax_g','total')])

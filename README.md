@@ -58,3 +58,8 @@ LSEG Workspace課題で使うペルソナ1（25歳女性・食品メーカー勤
 - `data/houses.csv`：住宅購入の候補地域（参考例・手入力）。`build.py` が出力します。
 - `page/gen.py`：`page/body.html`・`page/core.js`・`page/style*.css` から `index.html` と `dashboard/index.html` を生成します（`python page/gen.py`）。
 - 物件の地域は `assumptions.json` の `house_desc` で変更できます。
+
+
+## 追加（資産配分タブ）
+- `alloc.py`：妻の資産を安全資産・NISA・課税口座に分けて試算（`assumptions.json` の `alloc` で積立額・利回りを変更）。`build.py` が `data/alloc.csv` を出力します。
+- ページ上部のタブで「ライフプラン」と「資産配分（妻）」を切り替えます。

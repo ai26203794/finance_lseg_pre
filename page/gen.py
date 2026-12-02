@@ -7,7 +7,7 @@ css=open(os.path.join(HERE,'style.css'),encoding='utf-8').read()
 gh_css=open(os.path.join(HERE,'style_github.css'),encoding='utf-8').read()
 body=open(os.path.join(HERE,'body.html'),encoding='utf-8').read()
 core=open(os.path.join(HERE,'core.js'),encoding='utf-8').read()
-FILES=['annual','events','scenarios','headline','household','income','expense','houses']
+FILES=['annual','events','scenarios','headline','household','income','expense','houses','alloc']
 dash=f'''<meta name="dash-one-writer">
 <meta name="dash-form" content="freeform">
 <style>
@@ -21,6 +21,7 @@ dash=f'''<meta name="dash-one-writer">
   dash.onData(() => colorLegends(C));
   document.querySelectorAll('[data-modetoggle]').forEach((sel) => sel.addEventListener('change', () => Object.keys(DRAWS).forEach((n) => dash.draw(n))));
   document.querySelectorAll('[data-tgt-for]').forEach((cb) => cb.addEventListener('change', () => dash.draw(cb.getAttribute('data-tgt-for'))));
+  setupTabs(() => Object.keys(DRAWS).forEach((n) => dash.draw(n)));
 }})();
 </script>
 '''
@@ -48,6 +49,7 @@ gh=f'''<!DOCTYPE html>
   renderAll();
   Promise.all(FILES.map((f) => d3.csv('data/' + f + '.csv'))).then((res) => {{ FILES.forEach((f, i) => {{ D[f] = res[i]; }}); renderAll(); }}).catch(() => {{ failed = true; renderAll(); }});
   document.querySelectorAll('[data-modetoggle], [data-tgt-for]').forEach((sel) => sel.addEventListener('change', renderAll));
+  setupTabs(renderAll);
   let t; window.addEventListener('resize', () => {{ clearTimeout(t); t = setTimeout(renderAll, 150); }});
 }})();
 </script>
