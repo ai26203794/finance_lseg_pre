@@ -41,3 +41,5 @@
 .lp-tabs button[aria-selected="true"]{color:var(--color-fg);border-bottom-color:var(--lp-c0);font-weight:var(--cds-font-weight-medium)}
 .lp-tab{display:flex;flex-direction:column;gap:var(--cds-gap-xl)}
 .lp-tab[hidden]{display:none}
+.lp-h3{font-size:var(--cds-font-size-body);font-weight:var(--cds-font-weight-medium);margin:var(--cds-gap-sm) 0 0}
+.lp-chart.lp-chart-s{min-height:300px}

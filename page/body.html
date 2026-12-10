@@ -158,6 +158,16 @@
     <div class="lp-chart" data-draw="achart" data-source="alloc_h" data-who="夫" role="img" aria-label="夫の資産を安全資産・NISA・課税口座の元本と運用益に分けた積み上げ棒グラフ"></div>
   </section>
 
+  <section id="alloc-stress">
+    <h2>下振れ時の正味の資産（安全資産＋危険資産×（1−下落率））</h2>
+    <p class="lp-sub">その年の年末に株式が過去の暴落並みに下がった直後の評価額です。下落率は全世界株式の円ベースの目安で、関税ショック（2025年）約21%、コロナ・ショック（2020年）約34%、リーマン・ショック（2007〜09年）約60%（米ドル建て約58%に円高の影響を加えた概算）。過去の例ではいずれも数か月〜5年程度で高値を回復しており、売らなければ損失は確定しません。上の線と下の線の差が、売らずに耐える必要がある金額です。</p>
+    <div class="lp-legend"><span><i class="lp-sw" data-slegend="0"></i>通常（下落なし）</span><span><i class="lp-sw" data-slegend="1"></i>関税ショック級（危険資産−21%）</span><span><i class="lp-sw" data-slegend="2"></i>コロナ級（−34%）</span><span><i class="lp-sw" data-slegend="3"></i>リーマン級（−60%）</span></div>
+    <h3 class="lp-h3">妻</h3>
+    <div class="lp-chart lp-chart-s" data-draw="stress" data-source="alloc" data-who="妻" role="img" aria-label="妻の資産の下振れ時の推移"></div>
+    <h3 class="lp-h3">夫</h3>
+    <div class="lp-chart lp-chart-s" data-draw="stress" data-source="alloc_h" data-who="夫" role="img" aria-label="夫の資産の下振れ時の推移"></div>
+  </section>
+
   <section id="alloc-detail">
     <details>
       <summary>妻の年ごとの明細を見る</summary>
@@ -212,6 +222,16 @@
     <div class="lp-legend lp-legend-group"><b>危険資産・NISA</b><span><i class="lp-sw bar" data-alegend="nisa_p"></i>②元本（非課税）</span><span><i class="lp-sw bar" data-alegend="nisa_g"></i>⑤運用益（非課税）</span></div>
     <div class="lp-legend lp-legend-group"><b>危険資産・課税</b><span><i class="lp-sw bar" data-alegend="tax_p"></i>③元本（課税口座）</span><span><i class="lp-sw bar" data-alegend="tax_g"></i>⑥運用益（課税口座・税引前）</span></div>
     <div class="lp-chart" data-draw="achart" data-source="alloc_kids_h" data-who="夫" role="img" aria-label="夫の資産を安全資産・NISA・課税口座の元本と運用益に分けた積み上げ棒グラフ"></div>
+  </section>
+
+  <section id="kids-stress">
+    <h2>下振れ時の正味の資産（安全資産＋危険資産×（1−下落率））</h2>
+    <p class="lp-sub">その年の年末に株式が過去の暴落並みに下がった直後の評価額です（子どもの資産は含めていません）。下落率は全世界株式の円ベースの目安で、関税ショック（2025年）約21%、コロナ・ショック（2020年）約34%、リーマン・ショック（2007〜09年）約60%（米ドル建て約58%に円高の影響を加えた概算）。過去の例ではいずれも数か月〜5年程度で高値を回復しており、売らなければ損失は確定しません。上の線と下の線の差が、売らずに耐える必要がある金額です。</p>
+    <div class="lp-legend"><span><i class="lp-sw" data-slegend="0"></i>通常（下落なし）</span><span><i class="lp-sw" data-slegend="1"></i>関税ショック級（危険資産−21%）</span><span><i class="lp-sw" data-slegend="2"></i>コロナ級（−34%）</span><span><i class="lp-sw" data-slegend="3"></i>リーマン級（−60%）</span></div>
+    <h3 class="lp-h3">妻</h3>
+    <div class="lp-chart lp-chart-s" data-draw="stress" data-source="alloc_kids" data-who="妻" role="img" aria-label="妻の資産の下振れ時の推移"></div>
+    <h3 class="lp-h3">夫</h3>
+    <div class="lp-chart lp-chart-s" data-draw="stress" data-source="alloc_kids_h" data-who="夫" role="img" aria-label="夫の資産の下振れ時の推移"></div>
   </section>
 
   <section id="kids-chart">

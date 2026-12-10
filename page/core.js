@@ -137,6 +137,28 @@
           .concat(d.event ? [{text: d.event, ev: true}] : [])))
       .on('mouseleave', () => { tip.hidden = true; });
   }
+  // 下振れ時の正味の資産：安全資産＋危険資産×（1−下落率）
+  const STRESS = [{d: 0, label: '通常（下落なし）', c: 0, da: null}, {d: 0.21, label: '関税ショック級（−21%）', c: 3, da: '6 3'}, {d: 0.34, label: 'コロナ級（−34%）', c: 1, da: '6 3'}, {d: 0.60, label: 'リーマン級（−60%）', c: 4, da: '6 3'}];
+  function stressChart(el, rows, C, who){
+    el.replaceChildren();
+    const sfx = '_' + modeOf();
+    const R = rows.map((d) => { const safe = num(d['safe' + sfx]) || 0, risky = (num(d['nisa' + sfx]) || 0) + (num(d['taxable' + sfx]) || 0);
+      const o = {age: +d.age, year: d.year, safe, risky}; STRESS.forEach((s, i) => { o['s' + i] = safe + risky * (1 - s.d); }); return o; });
+    const W = el.clientWidth || 600, H = 300, m = {t: 12, r: 12, b: 28, l: 64};
+    const x = d3.scaleLinear().domain(d3.extent(R, (d) => d.age)).range([m.l + 18, W - m.r - 14]);
+    const y = d3.scaleLinear().domain([0, d3.max(R, (d) => d.s0)]).nice().range([H - m.b, m.t]);
+    const svg = svgOf(el, W, H, who + 'の下振れ時の正味の資産のグラフ');
+    const lo = R[0].age, hi = R[R.length - 1].age;
+    axes(svg, x, y, W, H, m, d3.range(Math.ceil(lo / 5) * 5, hi + 1, W < 760 ? 10 : 5));
+    STRESS.forEach((s, i) => { const p = svg.append('path').datum(R).attr('fill', 'none').style('stroke', C(s.c)).attr('stroke-width', 2).attr('d', d3.line().x((d) => x(d.age)).y((d) => y(d['s' + i]))); if (s.da) p.attr('stroke-dasharray', s.da); });
+    const tip = tipBox(el), guide = svg.append('line').attr('y1', m.t).attr('y2', H - m.b).style('stroke', 'var(--cds-chart-reference)').style('opacity', 0);
+    svg.append('rect').attr('x', m.l).attr('y', m.t).attr('width', W - m.l - m.r).attr('height', H - m.t - m.b).style('fill', 'transparent')
+      .on('mousemove', (ev) => { const a = Math.round(x.invert(d3.pointer(ev)[0])); const d = R.find((r) => r.age === a); if (!d) return;
+        guide.attr('x1', x(a)).attr('x2', x(a)).style('opacity', 1);
+        showTip(el, tip, x(a), [{text: `${who}${d.age}歳末（${d.year}年）・${modeOf() === 'nom' ? '名目' : '実質'}`}, {text: `安全資産 ${fmt(d.safe)}万円・危険資産 ${fmt(d.risky)}万円`, ev: true}]
+          .concat(STRESS.map((s, i) => ({text: `${s.label} ${fmt(d['s' + i])}万円`})))); })
+      .on('mouseleave', () => { tip.hidden = true; guide.style('opacity', 0); });
+  }
   // 表：cols=[ [列名, 見出し, 種類] ] 種類 'm'=実質/名目で切り替わる数値, 'n'=数値, 'w'=折り返す文字, ''=文字
   function table(el, rows, cols){
     el.replaceChildren();
@@ -175,6 +197,7 @@
     talloc: (el, get) => { const s = get(el.getAttribute('data-source') || 'alloc'); if (s.status !== 'ok') return el.replaceChildren();
       table(el, s.data, [['age', '年齢', ''], ['year', '年', ''], ['surplus', '収支', 'm'], ['invest', '危険資産への積立', 'm'], ['sell', '危険資産の売却', 'm'], ['safe_p', '①安全資産 元本', 'm'], ['safe_i', '④安全資産 利息', 'm'],
         ['nisa_p', '②NISA 元本', 'm'], ['nisa_g', '⑤NISA 運用益', 'm'], ['tax_p', '③課税口座 元本', 'm'], ['tax_g', '⑥課税口座 運用益', 'm'], ['total', '合計', 'm'], ['risky_pct', '危険資産の割合（%）', 'n'], ['gift_w', 'こどもNISA 妻の贈与', 'm'], ['gift_h', '同 夫の贈与', 'm'], ['kids', '子ども2人の資産', 'm'], ['diff', 'こどもNISAなしとの差', 'm'], ['event', 'イベント', 'w']]); },
+    stress: (el, get, C) => { const s = get(el.getAttribute('data-source') || 'alloc'); if (s.status !== 'ok') return notReady(el, s); stressChart(el, s.data, C, el.getAttribute('data-who') || '妻'); },
     tkids: (el, get) => { const s = get(el.getAttribute('data-source') || 'alloc_kids'); if (s.status !== 'ok') return el.replaceChildren();
       table(el, s.data.filter((d) => +d.age >= 29), [['age', '妻の年齢', ''], ['year', '年', ''], ['gift', '贈与額（2人分）', 'm'], ['gift_w', 'うち妻', 'm'], ['gift_h', 'うち夫（贈与税を含む）', 'm'], ['son_p', '長男 元本', 'm'], ['son_g', '長男 運用益', 'm'], ['dau_p', '長女 元本', 'm'], ['dau_g', '長女 運用益', 'm'], ['kids', '子ども2人の資産', 'm'], ['diff', '妻の資産 なしとの差', 'm'], ['event', 'イベント', 'w']]); },
     tevents: (el, get) => { const s = get('events'); if (s.status !== 'ok') return el.replaceChildren();
@@ -193,6 +216,7 @@
       const c = k === 'ok' ? 'var(--color-ok)' : k === 'bad' ? 'var(--color-bad)' : k === 'ev' ? 'var(--cds-chart-axis)' : C(+k);
       if (el.classList.contains('dash')) el.style.borderColor = c; else el.style.background = c; });
     document.querySelectorAll('[data-alegend]').forEach((el) => { const s = AL.concat(KD).find((e) => e.k === el.getAttribute('data-alegend')); if (!s) return; el.style.background = C(s.c); el.style.opacity = s.o; });
+    document.querySelectorAll('[data-slegend]').forEach((el) => { const s = STRESS[+el.getAttribute('data-slegend')]; if (!s) return; if (s.da) { el.style.background = 'none'; el.style.borderTop = `2px dashed ${C(s.c)}`; el.style.height = '0'; } else el.style.background = C(s.c); });
     document.querySelectorAll('[data-exlegend]').forEach((el) => { const s = EX.find((e) => e.key === el.getAttribute('data-exlegend')); if (!s) return; el.style.background = C(s.c); el.style.opacity = s.o; });
   }
   // タブ切り替え。表示中のタブだけ幅が分かるので、切り替えたら描き直す
