@@ -137,4 +137,5 @@ with open('data/alloc_base.csv','w',newline='',encoding='utf-8') as fp:
     for r in RB:
         if r['age']>A['alloc']['to_age']: break
         w.writerow([r['age'],r['year'],round(r['defl'],6),round(r['surplus'],4),round(r['h_surplus'],4),round(r['share'],6),r['event']])
+# funds.csv・expret.csv は手入力の参考データ（リッパー資料・運用会社・GPIFより）。build.py では上書きしません
 print('data/ にCSVを出力しました')

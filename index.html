@@ -70,6 +70,17 @@ body{margin:0;background:var(--color-bg)}
 .lp-btn{font:inherit;font-size:var(--cds-font-size-caption);padding:4px 12px;border:1px solid var(--color-border-line);border-radius:var(--cds-radius);background:var(--color-panel);color:var(--color-fg);cursor:pointer}
 .lp-mode{flex-wrap:wrap}
 .lp-sep{width:var(--cds-gap-md)}
+.lp-pfgrid{display:grid;grid-template-columns:minmax(260px,320px) 1fr;gap:var(--cds-gap-xl);align-items:start}
+@media (max-width:760px){.lp-pfgrid{grid-template-columns:1fr}}
+.lp-pfleft{display:flex;flex-direction:column;gap:var(--cds-gap-md)}
+.lp-chart.lp-pfpie{min-height:300px;display:flex;justify-content:center}
+.lp-pfpie text{fill:var(--cds-text-secondary)}
+.lp-pfinputs{display:flex;flex-direction:column;gap:var(--cds-gap-sm);font-size:var(--cds-font-size-body)}
+.lp-pfinputs label{display:grid;grid-template-columns:14px 1fr 64px 16px;align-items:center;gap:6px}
+.lp-pfinputs input{font:inherit;width:64px;padding:4px 6px;border:1px solid var(--color-border-line);border-radius:var(--cds-radius);background:var(--color-panel);color:var(--color-fg);text-align:right}
+.lp-pfright{display:flex;flex-direction:column;gap:var(--cds-gap-md);min-width:0}
+.lp-warn{color:var(--color-bad);font-size:var(--cds-font-size-caption);margin:0}
+.lp tr.lp-total td{font-weight:var(--cds-font-weight-medium);border-top:2px solid var(--color-border-line)}
 </style>
 </head>
 <body>
@@ -78,7 +89,7 @@ body{margin:0;background:var(--color-bg)}
   <header id="top">
     <h1 class="lp-title">ペルソナ1 ライフプラン試算</h1>
     <div class="lp-mode"><span>金額の表示</span><select class="dash-select" data-modetoggle aria-label="金額の表示"><option value="real">実質（2026年の物価に換算）</option><option value="nom">名目（その年の金額）</option></select><span class="lp-sep"></span><span>危険資産の期待リターン（名目・年）</span><select class="dash-select" data-sim="r" aria-label="危険資産の期待リターン"><option value="0">0%</option><option value="0.005">0.5%</option><option value="0.01">1%</option><option value="0.015">1.5%</option><option value="0.02">2%</option><option value="0.025">2.5%</option><option value="0.03">3%</option><option value="0.035">3.5%</option><option value="0.04">4%</option><option value="0.045">4.5%</option><option value="0.05">5%（初期値）</option><option value="0.055">5.5%</option><option value="0.06">6%</option><option value="0.065">6.5%</option><option value="0.07">7%</option><option value="0.075">7.5%</option><option value="0.08">8%</option><option value="0.085">8.5%</option><option value="0.09">9%</option><option value="0.095">9.5%</option><option value="0.1">10%</option></select><span>（「資産配分」「こどもNISAあり」タブに反映。「ライフプラン」タブは年4%のまま）</span></div>
-    <nav class="lp-tabs" role="tablist"><button type="button" role="tab" data-tabbtn="plan" aria-selected="true">ライフプラン</button><button type="button" role="tab" data-tabbtn="alloc" aria-selected="false">資産配分（妻）</button><button type="button" role="tab" data-tabbtn="kids" aria-selected="false">こどもNISAあり</button></nav>
+    <nav class="lp-tabs" role="tablist"><button type="button" role="tab" data-tabbtn="plan" aria-selected="true">ライフプラン</button><button type="button" role="tab" data-tabbtn="alloc" aria-selected="false">資産配分（妻）</button><button type="button" role="tab" data-tabbtn="kids" aria-selected="false">こどもNISAあり</button><button type="button" role="tab" data-tabbtn="pf" aria-selected="false">危険資産ポートフォリオ</button></nav>
   </header>
 
   <div class="lp-tab" data-tab="plan">
@@ -345,6 +356,48 @@ body{margin:0;background:var(--color-bg)}
     </details>
   </section>
   </div>
+
+  <div class="lp-tab" data-tab="pf" hidden>
+  <section id="pf-intro">
+    <h2>危険資産ポートフォリオ（子ども・こどもNISA）</h2>
+    <p class="lp-sub">こどもNISAはつみたて投資枠の対象商品だけを定額で積み立てます。どの証券会社で口座を開いても買えるeMAXIS Slimの3本でそろえ、比率を入力すると期待リターンを計算します。期待リターンは長期の想定値で、過去の騰落率ではありません。正味＝期待リターン−信託報酬、実質＝正味（名目）−インフレ率。</p>
+    <div class="lp-simrow"><b>期待リターンの想定</b><select class="dash-select" data-pf="sc" aria-label="期待リターンの想定"><option value="growth">成長型経済移行・継続ケース</option><option value="past30">過去30年投影ケース</option></select></div>
+    <p class="lp-note" data-draw="pfval" data-metric="scenario">—</p>
+  </section>
+
+  <section id="pf-main" class="lp-pfgrid">
+    <div class="lp-pfleft">
+      <div class="lp-chart lp-pfpie" data-draw="pfpie" data-source="funds" role="img" aria-label="配分の円グラフ"></div>
+      <div class="lp-pfinputs">
+        <label><i class="lp-sw bar" data-pflegend="0"></i><span>全世界株式（MSCI ACWI）</span><input type="number" min="0" max="100" step="5" data-pf="acwi" aria-label="全世界株式の比率"><span>%</span></label>
+        <label><i class="lp-sw bar" data-pflegend="1"></i><span>国内株式（日経平均）</span><input type="number" min="0" max="100" step="5" data-pf="n225" aria-label="国内株式の比率"><span>%</span></label>
+        <label><i class="lp-sw bar" data-pflegend="2"></i><span>新興国株式（MSCIエマージング）</span><input type="number" min="0" max="100" step="5" data-pf="em" aria-label="新興国株式の比率"><span>%</span></label>
+        <p class="lp-warn" data-draw="pfval" data-metric="sum"></p>
+        <button type="button" class="lp-btn" data-pfreset>初期値（40:40:20）に戻す</button>
+      </div>
+    </div>
+    <div class="lp-pfright">
+      <div class="lp-cards">
+        <div class="lp-card"><span class="lp-card-label">期待リターン（正味・名目）</span><span class="lp-card-value" data-draw="pfval" data-metric="netNom">—</span></div>
+        <div class="lp-card"><span class="lp-card-label">期待リターン（正味・実質）</span><span class="lp-card-value" data-draw="pfval" data-metric="netReal">—</span></div>
+        <div class="lp-card"><span class="lp-card-label">加重平均の信託報酬</span><span class="lp-card-value" data-draw="pfval" data-metric="fee">—</span></div>
+        <div class="lp-card"><span class="lp-card-label">長期の複利ベースの目安（名目／実質）</span><span><span class="lp-card-value" data-draw="pfval" data-metric="comp">—</span><span class="lp-unit"> ／ </span><span class="lp-card-value" data-draw="pfval" data-metric="compReal">—</span></span></div>
+      </div>
+      <p class="lp-note">複利ベースの目安は、毎年の値動きで複利の伸びが平均より下がる分（株式中心で約1.5%）を保守的に差し引いた値です。<button type="button" class="lp-btn" data-pfapply>この目安を上部の「危険資産の期待リターン」に反映（0.5%刻みで切り下げ）</button></p>
+      <div class="lp-tablewrap"><table data-draw="pftable" data-source="funds" data-set="all" data-row-key="key"></table></div>
+      <p class="lp-note">信託報酬は運用会社・販売会社の公表値（税込）、Lipper経費率・1年騰落率（2025年3月末〜2026年3月末）・純資産・資金流出入・Lipperスコア（収益一貫性／経費率／トータルリターン／元本保全性）はLSEGリッパー資料（2026年3月時点）より。</p>
+    </div>
+  </section>
+
+  <section id="pf-note">
+    <h2>補足：特定の証券会社で開いた場合</h2>
+    <p class="lp-sub">楽天証券で口座を開くと、同じ指数に連動する楽天・プラスシリーズ（楽天証券向け）も選べます。新興国株式は楽天・プラスにリッパー資料のデータがないため、eMAXIS Slimのままにしています。比率は上で入力したものを使います。</p>
+    <div class="lp-tablewrap"><table data-draw="pftable" data-source="funds" data-set="rakuten" data-row-key="key"></table></div>
+    <h3 class="lp-h3">どこでも買える組み合わせとの差</h3>
+    <div class="lp-tablewrap"><table data-draw="pfcompare" data-source="funds" data-row-key="name"></table></div>
+    <p class="lp-note">信託報酬だけで比べると楽天証券の組み合わせがわずかに安くなりますが、差は年0.01%未満です。売買コストなどを含む実質コストでは、全世界株式はeMAXIS Slim（0.094%）が楽天・プラス（0.118%）より低い（2026年4月時点の比較）ため、どちらが有利かは逆転し得ます。結果への影響はほとんどないので、どこでも買えるeMAXIS Slimでそろえています。</p>
+  </section>
+  </div>
 </div>
 
 <p class="lp-foot">データ: このリポジトリの data/ フォルダのCSV（assumptions.json の前提で build.py が出力）。</p>
@@ -594,6 +647,71 @@ body{margin:0;background:var(--color-bg)}
     document.querySelectorAll('[data-simreset]').forEach((b) => b.addEventListener('click', () => { SIMSET = JSON.parse(JSON.stringify(SIMDEF)); SIMCACHE = null; sync(); redraw(); }));
     sync();
   }
+  // 危険資産ポートフォリオ（子ども）：比率の入力・円グラフ・商品表・ポートフォリオの期待リターン
+  const PFKEYS = [{k: 'acwi', c: 0}, {k: 'n225', c: 1}, {k: 'em', c: 2}];
+  const PFDEF = {acwi: 40, n225: 40, em: 20, sc: 'growth'};
+  let PFSET = Object.assign({}, PFDEF);
+  const pct = (v, d = 2) => (v === null || v === undefined || isNaN(v)) ? '—' : v.toFixed(d) + '%';
+  function pfCalc(get, set){
+    const f = get('funds'), e = get('expret'); if (f.status !== 'ok' || e.status !== 'ok') return null;
+    const sc = e.data.find((d) => d.scenario === PFSET.sc) || e.data[0], infl = +sc.inflation;
+    const sum = PFKEYS.reduce((s, p) => s + (+PFSET[p.k] || 0), 0);
+    const rows = PFKEYS.map((p) => { const d = f.data.find((r) => r.set === set && r.key === p.k); if (!d) return null;
+      const gross = +sc[d.asset], fee = +d.fee, w = (+PFSET[p.k] || 0) / 100;
+      return {key: p.k, c: p.c, d, w, gross, fee, netNom: gross - fee, netReal: gross - fee - infl}; }).filter(Boolean);
+    const tot = {w: sum / 100, gross: 0, fee: 0, netNom: 0, netReal: 0};
+    if (sum > 0) rows.forEach((r) => { const k = r.w / tot.w; tot.gross += r.gross * k; tot.fee += r.fee * k; tot.netNom += r.netNom * k; tot.netReal += r.netReal * k; });
+    tot.comp = tot.netNom - 1.5; tot.compReal = tot.comp - infl;
+    return {rows, tot, sum, sc, infl};
+  }
+  function pfPie(el, get, C){
+    el.replaceChildren(); const r = pfCalc(get, 'all'); if (!r) return notReady(el, get('funds'));
+    const W = Math.min(el.clientWidth || 300, 320), H = W, R = W / 2 - 8;
+    const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).attr('role', 'img').attr('aria-label', '子どもの危険資産ポートフォリオの配分の円グラフ');
+    const g = svg.append('g').attr('transform', `translate(${W / 2},${H / 2})`);
+    const data = r.rows.filter((x) => x.w > 0);
+    const arcs = d3.pie().sort(null).value((x) => x.w)(data), arc = d3.arc().innerRadius(R * 0.55).outerRadius(R), lab = d3.arc().innerRadius(R * 0.78).outerRadius(R * 0.78);
+    g.selectAll('path').data(arcs).join('path').attr('d', arc).style('fill', (a) => C(a.data.c)).style('stroke', 'var(--color-bg, #fff)').style('stroke-width', 2);
+    g.selectAll('text.v').data(arcs).join('text').attr('class', 'v').attr('transform', (a) => `translate(${lab.centroid(a)})`).attr('text-anchor', 'middle').attr('dy', '0.35em')
+      .style('fill', '#fff').style('font-weight', 600).text((a) => Math.round(a.data.w * 100 / (r.sum / 100)) + '%');
+    g.append('text').attr('text-anchor', 'middle').attr('dy', '-0.2em').style('font-size', '12px').text('期待リターン（正味・名目）');
+    g.append('text').attr('text-anchor', 'middle').attr('dy', '1.2em').style('font-size', '20px').style('font-weight', 600).style('fill', 'var(--color-fg)').text(pct(r.tot.netNom));
+  }
+  function pfTable(el, get, set){
+    el.replaceChildren(); const r = pfCalc(get, set); if (!r) return;
+    const cols = ['資産（連動指数）', 'ファンド', '比率', '期待リターン（名目）', '信託報酬（税込）', '正味（名目）', '正味（実質）', 'Lipper経費率', '1年騰落率', '純資産（億円）', '資金流出入3か月（億円）', 'Lipperスコア', '買える証券会社'];
+    const th = el.createTHead().insertRow(); cols.forEach((t, i) => { const h = document.createElement('th'); h.textContent = t; if (i >= 2 && i <= 10) h.className = 'n'; th.appendChild(h); });
+    const tb = el.createTBody();
+    r.rows.forEach((x) => { const tr = tb.insertRow(); tr.setAttribute('data-source', 'funds'); tr.setAttribute('data-where', `set=${set}&key=${x.key}`);
+      const cells = [`${x.d.asset_label}（${x.d.index}）`, x.d.fund, Math.round(x.w * 100) + '%', pct(x.gross, 1), pct(x.fee, 4).replace(/0+%$/, '%'), pct(x.netNom), pct(x.netReal), pct(+x.d.lipper_ter, 3), pct(+x.d.ret1y, 1), fmt(+x.d.aum_oku), fmt(+x.d.flow_oku), x.d.scores, x.d.brokers];
+      cells.forEach((v, i) => { const td = tr.insertCell(); td.textContent = v; if (i >= 2 && i <= 10) td.className = 'n'; if (i === 1) td.className = 'wrap'; }); });
+    const tr = tb.insertRow(); tr.className = 'lp-total';
+    ['ポートフォリオ', '加重平均', Math.round(r.sum) + '%', pct(r.tot.gross), pct(r.tot.fee, 3), pct(r.tot.netNom), pct(r.tot.netReal), '', '', '', '', '', ''].forEach((v, i) => { const td = tr.insertCell(); td.textContent = v; if (i >= 2 && i <= 10) td.className = 'n'; });
+  }
+  function pfValue(el, get){
+    const r = pfCalc(get, el.getAttribute('data-set') || 'all'); if (!r) return notReady(el, get('funds'));
+    const m = el.getAttribute('data-metric'), v = {netNom: r.tot.netNom, netReal: r.tot.netReal, fee: r.tot.fee, comp: r.tot.comp, compReal: r.tot.compReal, gross: r.tot.gross, infl: r.infl}[m];
+    if (m === 'sum') { el.textContent = r.sum === 100 ? '' : `比率の合計が${r.sum}%です。合計100%になるように入力してください（現在は比率で按分して計算しています）。`; return; }
+    if (m === 'scenario') { el.textContent = `${r.sc.label}（${r.sc.source}）：国内株式${r.sc.japan}%・外国株式${r.sc.foreign}%、インフレ率${r.sc.inflation}%`; return; }
+    el.textContent = pct(v, m === 'fee' ? 3 : 2);
+  }
+  function pfCompare(el, get){
+    el.replaceChildren(); const a = pfCalc(get, 'all'), b = pfCalc(get, 'rakuten'); if (!a || !b) return;
+    const th = el.createTHead().insertRow(); ['組み合わせ', '加重平均の信託報酬', '正味（名目）', '正味（実質）', 'すべての口座で買える組み合わせとの差'].forEach((t, i) => { const h = document.createElement('th'); h.textContent = t; if (i) h.className = 'n'; th.appendChild(h); });
+    const tb = el.createTBody();
+    [['どこでも買える（eMAXIS Slimでそろえる）', a], ['楽天証券で開いた場合（楽天・プラス＋eMAXIS Slim 新興国）', b]].forEach(([n, r], i) => { const tr = tb.insertRow();
+      [n, pct(r.tot.fee, 4), pct(r.tot.netNom, 3), pct(r.tot.netReal, 3), i ? (r.tot.netNom - a.tot.netNom >= 0 ? '+' : '') + (r.tot.netNom - a.tot.netNom).toFixed(4) + '%（年）' : '基準'].forEach((v, j) => { const td = tr.insertCell(); td.textContent = v; if (j) td.className = 'n'; if (!j) td.className = 'wrap'; }); });
+  }
+  function setupPf(redraw){
+    const sync = () => document.querySelectorAll('[data-pf]').forEach((el) => { el.value = String(PFSET[el.getAttribute('data-pf')]); });
+    document.querySelectorAll('[data-pf]').forEach((el) => el.addEventListener('input', () => { const k = el.getAttribute('data-pf'); PFSET[k] = k === 'sc' ? el.value : Math.max(0, Math.min(100, +el.value || 0)); redraw(); }));
+    document.querySelectorAll('[data-pfreset]').forEach((b) => b.addEventListener('click', () => { PFSET = Object.assign({}, PFDEF); sync(); redraw(); }));
+    document.querySelectorAll('[data-pfapply]').forEach((b) => b.addEventListener('click', () => {
+      const r = pfCalc(PFGET, 'all'); if (!r) return; const v = Math.max(0, Math.min(10, Math.floor(r.tot.comp * 2) / 2)) / 100;
+      SIMSET.r = Math.round(v * 1000) / 1000; SIMCACHE = null; document.querySelectorAll('[data-sim="r"]').forEach((s) => { s.value = String(SIMSET.r); }); redraw(); }));
+    sync();
+  }
+  let PFGET = null;
   // 表：cols=[ [列名, 見出し, 種類] ] 種類 'm'=実質/名目で切り替わる数値, 'n'=数値, 'w'=折り返す文字, ''=文字
   function table(el, rows, cols){
     el.replaceChildren();
@@ -637,6 +755,10 @@ body{margin:0;background:var(--color-bg)}
       const sfx = '_' + modeOf(), hs = {}; h.data.forEach((d) => { hs[+d.age - 1] = +d['safe' + sfx]; });
       let best = null; w.data.forEach((d) => { const a = +d.age; if (a < 31 || a > 37) return; const v = +d['safe' + sfx] + (hs[a] || 0); if (!best || v < best.v) best = {a, v}; });
       const el1 = el.getAttribute('data-part') === 'age'; el.textContent = best ? (el1 ? String(best.a) : fmt(best.v)) : '—'; },
+    pfpie: (el, get, C) => { PFGET = get; pfPie(el, get, C); },
+    pftable: (el, get) => { PFGET = get; pfTable(el, get, el.getAttribute('data-set') || 'all'); },
+    pfval: (el, get) => { PFGET = get; pfValue(el, get); },
+    pfcompare: (el, get) => { PFGET = get; pfCompare(el, get); },
     tkids: (el, get) => { const s = get(el.getAttribute('data-source') || 'alloc_kids'); if (s.status !== 'ok') return el.replaceChildren();
       table(el, s.data.filter((d) => +d.age >= 29), [['age', '妻の年齢', ''], ['year', '年', ''], ['gift', '贈与額（2人分）', 'm'], ['gift_w', 'うち妻', 'm'], ['gift_h', 'うち夫（贈与税を含む）', 'm'], ['son_p', '長男 元本', 'm'], ['son_g', '長男 運用益', 'm'], ['dau_p', '長女 元本', 'm'], ['dau_g', '長女 運用益', 'm'], ['kids', '子ども2人の資産', 'm'], ['diff', '妻の資産 なしとの差', 'm'], ['event', 'イベント', 'w']]); },
     tevents: (el, get) => { const s = get('events'); if (s.status !== 'ok') return el.replaceChildren();
@@ -656,6 +778,7 @@ body{margin:0;background:var(--color-bg)}
       if (el.classList.contains('dash')) el.style.borderColor = c; else el.style.background = c; });
     document.querySelectorAll('[data-alegend]').forEach((el) => { const s = AL.concat(KD).find((e) => e.k === el.getAttribute('data-alegend')); if (!s) return; el.style.background = C(s.c); el.style.opacity = s.o; });
     document.querySelectorAll('[data-slegend]').forEach((el) => { const s = STRESS[+el.getAttribute('data-slegend')]; if (!s) return; if (s.da) { el.style.background = 'none'; el.style.borderTop = `2px dashed ${C(s.c)}`; el.style.height = '0'; } else el.style.background = C(s.c); });
+    document.querySelectorAll('[data-pflegend]').forEach((el) => { el.style.background = C(+el.getAttribute('data-pflegend')); });
     document.querySelectorAll('[data-exlegend]').forEach((el) => { const s = EX.find((e) => e.key === el.getAttribute('data-exlegend')); if (!s) return; el.style.background = C(s.c); el.style.opacity = s.o; });
   }
   // タブ切り替え。表示中のタブだけ幅が分かるので、切り替えたら描き直す
@@ -669,7 +792,7 @@ body{margin:0;background:var(--color-bg)}
   }
 
   const D = {}; let failed = false;
-  const FILES = ['annual', 'events', 'scenarios', 'headline', 'household', 'income', 'expense', 'houses', 'alloc', 'alloc_kids', 'alloc_h', 'alloc_kids_h', 'alloc_base'];
+  const FILES = ['annual', 'events', 'scenarios', 'headline', 'household', 'income', 'expense', 'houses', 'alloc', 'alloc_kids', 'alloc_h', 'alloc_kids_h', 'alloc_base', 'funds', 'expret'];
   const get = simGet((id) => D[id] ? {status: 'ok', data: D[id]} : {status: failed ? 'error' : 'loading', data: []});
   function renderAll(){ Object.entries(DRAWS).forEach(([n, fn]) => document.querySelectorAll(`[data-draw="${n}"]`).forEach((el) => fn(el, get, C))); colorLegends(C); }
   renderAll();
@@ -677,6 +800,7 @@ body{margin:0;background:var(--color-bg)}
   document.querySelectorAll('[data-modetoggle], [data-tgt-for]').forEach((sel) => sel.addEventListener('change', renderAll));
   setupTabs(renderAll);
   setupSim(renderAll);
+  setupPf(renderAll);
   let t; window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(renderAll, 150); });
 })();
 </script>

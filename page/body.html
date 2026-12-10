@@ -2,7 +2,7 @@
   <header id="top">
     <h1 class="lp-title">ペルソナ1 ライフプラン試算</h1>
     <div class="lp-mode"><span>金額の表示</span><select class="dash-select" data-modetoggle aria-label="金額の表示"><option value="real">実質（2026年の物価に換算）</option><option value="nom">名目（その年の金額）</option></select><span class="lp-sep"></span><span>危険資産の期待リターン（名目・年）</span><select class="dash-select" data-sim="r" aria-label="危険資産の期待リターン"><option value="0">0%</option><option value="0.005">0.5%</option><option value="0.01">1%</option><option value="0.015">1.5%</option><option value="0.02">2%</option><option value="0.025">2.5%</option><option value="0.03">3%</option><option value="0.035">3.5%</option><option value="0.04">4%</option><option value="0.045">4.5%</option><option value="0.05">5%（初期値）</option><option value="0.055">5.5%</option><option value="0.06">6%</option><option value="0.065">6.5%</option><option value="0.07">7%</option><option value="0.075">7.5%</option><option value="0.08">8%</option><option value="0.085">8.5%</option><option value="0.09">9%</option><option value="0.095">9.5%</option><option value="0.1">10%</option></select><span>（「資産配分」「こどもNISAあり」タブに反映。「ライフプラン」タブは年4%のまま）</span></div>
-    <nav class="lp-tabs" role="tablist"><button type="button" role="tab" data-tabbtn="plan" aria-selected="true">ライフプラン</button><button type="button" role="tab" data-tabbtn="alloc" aria-selected="false">資産配分（妻）</button><button type="button" role="tab" data-tabbtn="kids" aria-selected="false">こどもNISAあり</button></nav>
+    <nav class="lp-tabs" role="tablist"><button type="button" role="tab" data-tabbtn="plan" aria-selected="true">ライフプラン</button><button type="button" role="tab" data-tabbtn="alloc" aria-selected="false">資産配分（妻）</button><button type="button" role="tab" data-tabbtn="kids" aria-selected="false">こどもNISAあり</button><button type="button" role="tab" data-tabbtn="pf" aria-selected="false">危険資産ポートフォリオ</button></nav>
   </header>
 
   <div class="lp-tab" data-tab="plan">
@@ -267,6 +267,48 @@
       <summary>夫の資産の明細を見る（こどもNISAあり）</summary>
       <div class="lp-tablewrap"><table data-draw="talloc" data-source="alloc_kids_h" data-row-key="age"></table></div>
     </details>
+  </section>
+  </div>
+
+  <div class="lp-tab" data-tab="pf" hidden>
+  <section id="pf-intro">
+    <h2>危険資産ポートフォリオ（子ども・こどもNISA）</h2>
+    <p class="lp-sub">こどもNISAはつみたて投資枠の対象商品だけを定額で積み立てます。どの証券会社で口座を開いても買えるeMAXIS Slimの3本でそろえ、比率を入力すると期待リターンを計算します。期待リターンは長期の想定値で、過去の騰落率ではありません。正味＝期待リターン−信託報酬、実質＝正味（名目）−インフレ率。</p>
+    <div class="lp-simrow"><b>期待リターンの想定</b><select class="dash-select" data-pf="sc" aria-label="期待リターンの想定"><option value="growth">成長型経済移行・継続ケース</option><option value="past30">過去30年投影ケース</option></select></div>
+    <p class="lp-note" data-draw="pfval" data-metric="scenario">—</p>
+  </section>
+
+  <section id="pf-main" class="lp-pfgrid">
+    <div class="lp-pfleft">
+      <div class="lp-chart lp-pfpie" data-draw="pfpie" data-source="funds" role="img" aria-label="配分の円グラフ"></div>
+      <div class="lp-pfinputs">
+        <label><i class="lp-sw bar" data-pflegend="0"></i><span>全世界株式（MSCI ACWI）</span><input type="number" min="0" max="100" step="5" data-pf="acwi" aria-label="全世界株式の比率"><span>%</span></label>
+        <label><i class="lp-sw bar" data-pflegend="1"></i><span>国内株式（日経平均）</span><input type="number" min="0" max="100" step="5" data-pf="n225" aria-label="国内株式の比率"><span>%</span></label>
+        <label><i class="lp-sw bar" data-pflegend="2"></i><span>新興国株式（MSCIエマージング）</span><input type="number" min="0" max="100" step="5" data-pf="em" aria-label="新興国株式の比率"><span>%</span></label>
+        <p class="lp-warn" data-draw="pfval" data-metric="sum"></p>
+        <button type="button" class="lp-btn" data-pfreset>初期値（40:40:20）に戻す</button>
+      </div>
+    </div>
+    <div class="lp-pfright">
+      <div class="lp-cards">
+        <div class="lp-card"><span class="lp-card-label">期待リターン（正味・名目）</span><span class="lp-card-value" data-draw="pfval" data-metric="netNom">—</span></div>
+        <div class="lp-card"><span class="lp-card-label">期待リターン（正味・実質）</span><span class="lp-card-value" data-draw="pfval" data-metric="netReal">—</span></div>
+        <div class="lp-card"><span class="lp-card-label">加重平均の信託報酬</span><span class="lp-card-value" data-draw="pfval" data-metric="fee">—</span></div>
+        <div class="lp-card"><span class="lp-card-label">長期の複利ベースの目安（名目／実質）</span><span><span class="lp-card-value" data-draw="pfval" data-metric="comp">—</span><span class="lp-unit"> ／ </span><span class="lp-card-value" data-draw="pfval" data-metric="compReal">—</span></span></div>
+      </div>
+      <p class="lp-note">複利ベースの目安は、毎年の値動きで複利の伸びが平均より下がる分（株式中心で約1.5%）を保守的に差し引いた値です。<button type="button" class="lp-btn" data-pfapply>この目安を上部の「危険資産の期待リターン」に反映（0.5%刻みで切り下げ）</button></p>
+      <div class="lp-tablewrap"><table data-draw="pftable" data-source="funds" data-set="all" data-row-key="key"></table></div>
+      <p class="lp-note">信託報酬は運用会社・販売会社の公表値（税込）、Lipper経費率・1年騰落率（2025年3月末〜2026年3月末）・純資産・資金流出入・Lipperスコア（収益一貫性／経費率／トータルリターン／元本保全性）はLSEGリッパー資料（2026年3月時点）より。</p>
+    </div>
+  </section>
+
+  <section id="pf-note">
+    <h2>補足：特定の証券会社で開いた場合</h2>
+    <p class="lp-sub">楽天証券で口座を開くと、同じ指数に連動する楽天・プラスシリーズ（楽天証券向け）も選べます。新興国株式は楽天・プラスにリッパー資料のデータがないため、eMAXIS Slimのままにしています。比率は上で入力したものを使います。</p>
+    <div class="lp-tablewrap"><table data-draw="pftable" data-source="funds" data-set="rakuten" data-row-key="key"></table></div>
+    <h3 class="lp-h3">どこでも買える組み合わせとの差</h3>
+    <div class="lp-tablewrap"><table data-draw="pfcompare" data-source="funds" data-row-key="name"></table></div>
+    <p class="lp-note">信託報酬だけで比べると楽天証券の組み合わせがわずかに安くなりますが、差は年0.01%未満です。売買コストなどを含む実質コストでは、全世界株式はeMAXIS Slim（0.094%）が楽天・プラス（0.118%）より低い（2026年4月時点の比較）ため、どちらが有利かは逆転し得ます。結果への影響はほとんどないので、どこでも買えるeMAXIS Slimでそろえています。</p>
   </section>
   </div>
 </div>

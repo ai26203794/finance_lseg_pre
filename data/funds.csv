@@ -1,0 +1,7 @@
+set,key,asset,asset_label,fund,index,fee,lipper_ter,ret1y,aum_oku,flow_oku,scores,brokers
+all,acwi,foreign,全世界株式,eMAXIS Slim 全世界株式（オール・カントリー）,MSCI ACWI,0.05775,0.16,25.791,98583,11878,5/5/5/4,主要ネット証券ほぼすべて
+all,n225,japan,国内株式,eMAXIS Slim 国内株式（日経平均）,日経平均,0.143,0.147,45.661,3360,745,4/5/4/2,主要ネット証券ほぼすべて
+all,em,foreign,新興国株式,eMAXIS Slim 新興国株式インデックス,MSCIエマージング,0.1518,0.32,37.438,3243,280,4/5/4/2,主要ネット証券ほぼすべて
+rakuten,acwi,foreign,全世界株式,楽天・プラス・オールカントリー株式インデックス・ファンド,MSCI ACWI,0.0561,0.06,25.713,6966,1075,—（2023年設定）,楽天証券
+rakuten,n225,japan,国内株式,楽天・プラス・日経225インデックス・ファンド,日経平均,0.132,0.129,45.573,632,168,—（2023年設定）,楽天証券
+rakuten,em,foreign,新興国株式,eMAXIS Slim 新興国株式インデックス,MSCIエマージング,0.1518,0.32,37.438,3243,280,4/5/4/2,楽天証券でも購入可

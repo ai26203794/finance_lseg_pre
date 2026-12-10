@@ -12,7 +12,7 @@ _A=json.load(open(os.path.join(ROOT,'assumptions.json'),encoding='utf-8')); _P=_
 _SP={'w_start':_A['base']['start_assets'],'h_start':_A['base']['h_start_assets'],'monthly_before':_P['monthly_before'],'monthly_after':_P['monthly_after'],'switch_age':_P['switch_age'],'h_retire_age':_P['h_retire_age'],'safe_rate':_P['safe_rate'],'risky_rate':_P['risky_rate'],
      'kids':{k:_K[k] for k in ('birth_ages','annual','cap','max_child_age','adult_from','adult_annual','total_cap','gift_free','gift_tax_rate')}}
 core='  // 試算の前提（assumptions.json から gen.py が書き込み）\n  const SP = '+json.dumps(_SP,ensure_ascii=False)+';\n'+core
-FILES=['annual','events','scenarios','headline','household','income','expense','houses','alloc','alloc_kids','alloc_h','alloc_kids_h','alloc_base']
+FILES=['annual','events','scenarios','headline','household','income','expense','houses','alloc','alloc_kids','alloc_h','alloc_kids_h','alloc_base','funds','expret']
 dash=f'''<meta name="dash-one-writer">
 <meta name="dash-form" content="freeform">
 <style>
@@ -28,6 +28,7 @@ dash=f'''<meta name="dash-one-writer">
   document.querySelectorAll('[data-tgt-for]').forEach((cb) => cb.addEventListener('change', () => dash.draw(cb.getAttribute('data-tgt-for'))));
   setupTabs(() => Object.keys(DRAWS).forEach((n) => dash.draw(n)));
   setupSim(() => Object.keys(DRAWS).forEach((n) => dash.draw(n)));
+  setupPf(() => Object.keys(DRAWS).forEach((n) => dash.draw(n)));
 }})();
 </script>
 '''
@@ -57,6 +58,7 @@ gh=f'''<!DOCTYPE html>
   document.querySelectorAll('[data-modetoggle], [data-tgt-for]').forEach((sel) => sel.addEventListener('change', renderAll));
   setupTabs(renderAll);
   setupSim(renderAll);
+  setupPf(renderAll);
   let t; window.addEventListener('resize', () => {{ clearTimeout(t); t = setTimeout(renderAll, 150); }});
 }})();
 </script>
