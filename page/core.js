@@ -106,17 +106,22 @@
     {k: 'nisa_p', label: '②NISAの元本', c: 0, o: 0.95}, {k: 'nisa_g', label: '⑤NISAの運用益', c: 0, o: 0.45},
     {k: 'tax_p', label: '③課税口座の元本', c: 1, o: 0.95}, {k: 'tax_g', label: '⑥課税口座の運用益', c: 1, o: 0.45}
   ];
-  function allocChart(el, rows, C){
+  const KD = [
+    {k: 'son_p', label: '長男 元本（贈与額）', c: 4, o: 0.95}, {k: 'son_g', label: '長男 運用益', c: 4, o: 0.45},
+    {k: 'dau_p', label: '長女 元本（贈与額）', c: 5, o: 0.95}, {k: 'dau_g', label: '長女 運用益', c: 5, o: 0.45}
+  ];
+  function allocChart(el, rows, C, LIST = AL, label = '妻の資産の内訳のグラフ', who = '妻'){
     el.replaceChildren();
     const sfx = '_' + modeOf();
-    const R = rows.map((d) => { const o = {age: +d.age, year: d.year, event: d.event}; AL.concat([{k: 'total'}, {k: 'invest'}, {k: 'sell'}, {k: 'surplus'}]).forEach((e) => { o[e.k] = num(d[e.k + sfx]) || 0; }); return o; });
+    const R = rows.map((d) => { const o = {age: +d.age, year: d.year, event: d.event}; LIST.concat([{k: 'total'}, {k: 'invest'}, {k: 'sell'}, {k: 'surplus'}, {k: 'gift_w'}, {k: 'gift_h'}]).forEach((e) => { o[e.k] = num(d[e.k + sfx]) || 0; }); return o; });
     const W = el.clientWidth || 600, H = 340, m = {t: 14, r: 12, b: 28, l: 60};
     const x = d3.scaleBand().domain(R.map((d) => d.age)).range([m.l + 16, W - m.r]).padding(0.15);
-    const y = d3.scaleLinear().domain([0, d3.max(R, (d) => d.total)]).nice().range([H - m.b, m.t]);
-    const svg = svgOf(el, W, H, '妻の資産の内訳のグラフ');
+    R.forEach((d) => { d.sum = d3.sum(LIST, (e) => Math.max(0, d[e.k])); });
+    const y = d3.scaleLinear().domain([0, d3.max(R, (d) => d.sum) || 1]).nice().range([H - m.b, m.t]);
+    const svg = svgOf(el, W, H, label);
     axes(svg, x, y, W, H, m, ageTicks(R.map((d) => d.age), W));
-    d3.stack().keys(AL.map((e) => e.k)).value((d, k) => Math.max(0, d[k]))(R).forEach((layer, i) => {
-      const e = AL[i];
+    d3.stack().keys(LIST.map((e) => e.k)).value((d, k) => Math.max(0, d[k]))(R).forEach((layer, i) => {
+      const e = LIST[i];
       svg.append('g').selectAll('rect').data(layer).join('rect').attr('x', (d) => x(d.data.age)).attr('width', x.bandwidth())
         .attr('y', (d) => y(d[1])).attr('height', (d) => Math.max(0, y(d[0]) - y(d[1]))).style('fill', C(e.c)).style('opacity', e.o);
     });
@@ -125,9 +130,10 @@
     const tip = tipBox(el);
     svg.append('g').selectAll('rect').data(R).join('rect').attr('x', (d) => x(d.age)).attr('width', x.step()).attr('y', 0).attr('height', H - m.b).style('fill', 'transparent')
       .on('mousemove', (ev, d) => showTip(el, tip, cx(d),
-        [{text: `${d.age}歳末（${d.year}年）・${modeOf() === 'nom' ? '名目' : '実質'} 合計 ${fmt(d.total)}万円`}]
-          .concat(AL.map((e) => ({text: `${e.label} ${fmt(d[e.k])}万円`})))
-          .concat([{text: `この年の収支 ${fmt(d.surplus)}万円・危険資産への積立 ${fmt(d.invest)}万円` + (d.sell > 0 ? `・危険資産の売却 ${fmt(d.sell)}万円` : ''), ev: true}])
+        [{text: `${who}${d.age}歳末（${d.year}年）・${modeOf() === 'nom' ? '名目' : '実質'} 合計 ${fmt(d.sum)}万円`}]
+          .concat(LIST.map((e) => ({text: `${e.label} ${fmt(d[e.k])}万円`})))
+          .concat(LIST === AL ? [{text: `この年の収支 ${fmt(d.surplus)}万円・危険資産への積立 ${fmt(d.invest)}万円` + (d.gift_w > 0 ? `・こどもNISAへの贈与 ${fmt(d.gift_w)}万円` : '') + (d.sell > 0 ? `・危険資産の売却 ${fmt(d.sell)}万円` : ''), ev: true}]
+            : [{text: `この年の贈与 妻 ${fmt(d.gift_w)}万円・夫 ${fmt(d.gift_h)}万円`, ev: true}])
           .concat(d.event ? [{text: d.event, ev: true}] : [])))
       .on('mouseleave', () => { tip.hidden = true; });
   }
@@ -158,16 +164,19 @@
     ex: (el, get, C) => { const s = get('expense'); if (s.status !== 'ok') return notReady(el, s); exChart(el, s.data, C); },
     thouse: (el, get) => { const s = get('houses'); if (s.status !== 'ok') return el.replaceChildren();
       table(el, s.data, [['area', '地域', ''], ['position', '位置づけ', ''], ['price', '価格帯の例', ''], ['size', '間取り・広さ', ''], ['access', '都心へのアクセス', 'w'], ['source', '出典', '']]); },
-    acard: (el, get) => { const s = get('alloc'); if (s.status !== 'ok') return notReady(el, s); el.replaceChildren();
+    acard: (el, get) => { const src = el.getAttribute('data-source') || 'alloc', s = get(src); if (s.status !== 'ok') return notReady(el, s); el.replaceChildren();
       const age = el.getAttribute('data-age'), metric = el.getAttribute('data-metric'), r = s.data.find((d) => d.age === age);
-      const sp = document.createElement('span'); sp.setAttribute('data-source', 'alloc'); sp.setAttribute('data-where', `age=${age}`);
+      const sp = document.createElement('span'); sp.setAttribute('data-source', src); sp.setAttribute('data-where', `age=${age}`);
       if (!r) { sp.textContent = '—'; el.appendChild(sp); return; }
       const v = metric === 'risky_pct' ? +r.risky_pct : +r[metric + '_' + modeOf()];
       sp.setAttribute('data-field', metric === 'risky_pct' ? 'risky_pct' : metric + '_' + modeOf()); sp.textContent = fmt(v); el.appendChild(sp); },
-    achart: (el, get, C) => { const s = get('alloc'); if (s.status !== 'ok') return notReady(el, s); allocChart(el, s.data, C); },
-    talloc: (el, get) => { const s = get('alloc'); if (s.status !== 'ok') return el.replaceChildren();
+    achart: (el, get, C) => { const s = get(el.getAttribute('data-source') || 'alloc'); if (s.status !== 'ok') return notReady(el, s); allocChart(el, s.data, C); },
+    kchart: (el, get, C) => { const s = get(el.getAttribute('data-source') || 'alloc_kids'); if (s.status !== 'ok') return notReady(el, s); allocChart(el, s.data.filter((d) => +d.age >= 29), C, KD, '子どものこどもNISA資産の内訳のグラフ', '妻'); },
+    talloc: (el, get) => { const s = get(el.getAttribute('data-source') || 'alloc'); if (s.status !== 'ok') return el.replaceChildren();
       table(el, s.data, [['age', '年齢', ''], ['year', '年', ''], ['surplus', '収支', 'm'], ['invest', '危険資産への積立', 'm'], ['sell', '危険資産の売却', 'm'], ['safe_p', '①安全資産 元本', 'm'], ['safe_i', '④安全資産 利息', 'm'],
-        ['nisa_p', '②NISA 元本', 'm'], ['nisa_g', '⑤NISA 運用益', 'm'], ['tax_p', '③課税口座 元本', 'm'], ['tax_g', '⑥課税口座 運用益', 'm'], ['total', '合計', 'm'], ['risky_pct', '危険資産の割合（%）', 'n'], ['event', 'イベント', 'w']]); },
+        ['nisa_p', '②NISA 元本', 'm'], ['nisa_g', '⑤NISA 運用益', 'm'], ['tax_p', '③課税口座 元本', 'm'], ['tax_g', '⑥課税口座 運用益', 'm'], ['total', '合計', 'm'], ['risky_pct', '危険資産の割合（%）', 'n'], ['gift_w', 'こどもNISA 妻の贈与', 'm'], ['gift_h', '同 夫の贈与', 'm'], ['kids', '子ども2人の資産', 'm'], ['diff', 'こどもNISAなしとの差', 'm'], ['event', 'イベント', 'w']]); },
+    tkids: (el, get) => { const s = get(el.getAttribute('data-source') || 'alloc_kids'); if (s.status !== 'ok') return el.replaceChildren();
+      table(el, s.data.filter((d) => +d.age >= 29), [['age', '妻の年齢', ''], ['year', '年', ''], ['gift', '贈与額（2人分）', 'm'], ['gift_w', 'うち妻', 'm'], ['gift_h', 'うち夫（贈与税を含む）', 'm'], ['son_p', '長男 元本', 'm'], ['son_g', '長男 運用益', 'm'], ['dau_p', '長女 元本', 'm'], ['dau_g', '長女 運用益', 'm'], ['kids', '子ども2人の資産', 'm'], ['diff', '妻の資産 なしとの差', 'm'], ['event', 'イベント', 'w']]); },
     tevents: (el, get) => { const s = get('events'); if (s.status !== 'ok') return el.replaceChildren();
       table(el, s.data, [['age', '本人の年齢', ''], ['year', '開始年', ''], ['event', 'イベント', 'w'], ['household', '世帯の必要額', 'm'], ['mine', '本人負担', 'm']]); },
     tscen: (el, get) => { const s = get('scenarios'); if (s.status !== 'ok') return el.replaceChildren();
@@ -183,7 +192,7 @@
     document.querySelectorAll('[data-legend]').forEach((el) => { const k = el.getAttribute('data-legend');
       const c = k === 'ok' ? 'var(--color-ok)' : k === 'bad' ? 'var(--color-bad)' : k === 'ev' ? 'var(--cds-chart-axis)' : C(+k);
       if (el.classList.contains('dash')) el.style.borderColor = c; else el.style.background = c; });
-    document.querySelectorAll('[data-alegend]').forEach((el) => { const s = AL.find((e) => e.k === el.getAttribute('data-alegend')); if (!s) return; el.style.background = C(s.c); el.style.opacity = s.o; });
+    document.querySelectorAll('[data-alegend]').forEach((el) => { const s = AL.concat(KD).find((e) => e.k === el.getAttribute('data-alegend')); if (!s) return; el.style.background = C(s.c); el.style.opacity = s.o; });
     document.querySelectorAll('[data-exlegend]').forEach((el) => { const s = EX.find((e) => e.key === el.getAttribute('data-exlegend')); if (!s) return; el.style.background = C(s.c); el.style.opacity = s.o; });
   }
   // タブ切り替え。表示中のタブだけ幅が分かるので、切り替えたら描き直す

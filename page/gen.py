@@ -7,7 +7,7 @@ css=open(os.path.join(HERE,'style.css'),encoding='utf-8').read()
 gh_css=open(os.path.join(HERE,'style_github.css'),encoding='utf-8').read()
 body=open(os.path.join(HERE,'body.html'),encoding='utf-8').read()
 core=open(os.path.join(HERE,'core.js'),encoding='utf-8').read()
-FILES=['annual','events','scenarios','headline','household','income','expense','houses','alloc']
+FILES=['annual','events','scenarios','headline','household','income','expense','houses','alloc','alloc_kids']
 dash=f'''<meta name="dash-one-writer">
 <meta name="dash-form" content="freeform">
 <style>

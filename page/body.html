@@ -2,7 +2,7 @@
   <header id="top">
     <h1 class="lp-title">ペルソナ1 ライフプラン試算</h1>
     <div class="lp-mode"><span>金額の表示</span><select class="dash-select" data-modetoggle aria-label="金額の表示"><option value="real">実質（2026年の物価に換算）</option><option value="nom">名目（その年の金額）</option></select></div>
-    <nav class="lp-tabs" role="tablist"><button type="button" role="tab" data-tabbtn="plan" aria-selected="true">ライフプラン</button><button type="button" role="tab" data-tabbtn="alloc" aria-selected="false">資産配分（妻）</button></nav>
+    <nav class="lp-tabs" role="tablist"><button type="button" role="tab" data-tabbtn="plan" aria-selected="true">ライフプラン</button><button type="button" role="tab" data-tabbtn="alloc" aria-selected="false">資産配分（妻）</button><button type="button" role="tab" data-tabbtn="kids" aria-selected="false">こどもNISAあり</button></nav>
   </header>
 
   <div class="lp-tab" data-tab="plan">
@@ -142,6 +142,49 @@
     <details>
       <summary>年ごとの明細を見る</summary>
       <div class="lp-tablewrap"><table data-draw="talloc" data-source="alloc" data-row-key="age"></table></div>
+    </details>
+  </section>
+  </div>
+
+  <div class="lp-tab" data-tab="kids" hidden>
+  <section id="kids-intro">
+    <p class="lp-lead">「資産配分（妻）」と同じ積立方針に、子どもへの生前贈与を加えた場合です。子ども1人につき、生まれた年から毎年60万円（月5万円）をこどもNISAに贈与して積み立て、上限の600万円に達したら止めます（10年）。18歳になると成人のNISAに自動で移るので、そこから成人のつみたて投資枠の上限（年120万円）を毎年贈与し、生涯の非課税保有限度額1,800万円（こどもNISA分を含む）に達するまで続けます（10年）。贈与は夫婦の手取り収入の比率で按分します。</p>
+    <p class="lp-note">子どもの資産は使わない前提で、全額を危険資産（名目年5%）で運用します。年120万円の贈与は暦年贈与の非課税枠（受け取る人1人あたり年110万円）を10万円超えるため、贈与税1万円（特例税率10%）がかかり、親が負担する前提にしています。相続人への贈与は、亡くなる前7年以内の分が相続財産に足し戻されます。</p>
+  </section>
+
+  <section id="kids-cards" class="lp-cards">
+    <div class="lp-card"><span class="lp-card-label">妻の資産合計（65歳末）</span><span><span class="lp-card-value" data-draw="acard" data-source="alloc_kids" data-age="65" data-metric="total">—</span><span class="lp-unit">万円</span></span></div>
+    <div class="lp-card"><span class="lp-card-label">こどもNISAなしとの差（妻・65歳末）</span><span><span class="lp-card-value" data-draw="acard" data-source="alloc_kids" data-age="65" data-metric="diff">—</span><span class="lp-unit">万円</span></span></div>
+    <div class="lp-card"><span class="lp-card-label">子ども2人の資産（妻65歳時点）</span><span><span class="lp-card-value" data-draw="acard" data-source="alloc_kids" data-age="65" data-metric="kids">—</span><span class="lp-unit">万円</span></span></div>
+    <div class="lp-card"><span class="lp-card-label">妻の安全資産（65歳末）</span><span><span class="lp-card-value" data-draw="acard" data-source="alloc_kids" data-age="65" data-metric="safe">—</span><span class="lp-unit">万円</span></span></div>
+    <div class="lp-card"><span class="lp-card-label">妻の危険資産の割合（65歳末）</span><span><span class="lp-card-value" data-draw="acard" data-source="alloc_kids" data-age="65" data-metric="risky_pct">—</span><span class="lp-unit">%</span></span></div>
+  </section>
+
+  <section id="kids-wife-chart">
+    <h2>妻の資産の内訳（こどもNISAあり・25〜65歳の年末残高）</h2>
+    <p class="lp-sub">贈与の妻負担分は安全資産から出しています。カーソルを合わせると、その年の贈与額も出ます。</p>
+    <div class="lp-legend lp-legend-group"><b>安全資産</b><span><i class="lp-sw bar" data-alegend="safe_p"></i>①元本</span><span><i class="lp-sw bar" data-alegend="safe_i"></i>④利息（税引後）</span></div>
+    <div class="lp-legend lp-legend-group"><b>危険資産・NISA</b><span><i class="lp-sw bar" data-alegend="nisa_p"></i>②元本（非課税）</span><span><i class="lp-sw bar" data-alegend="nisa_g"></i>⑤運用益（非課税）</span></div>
+    <div class="lp-legend lp-legend-group"><b>危険資産・課税</b><span><i class="lp-sw bar" data-alegend="tax_p"></i>③元本（課税口座）</span><span><i class="lp-sw bar" data-alegend="tax_g"></i>⑥運用益（課税口座・税引前）</span></div>
+    <div class="lp-chart" data-draw="achart" data-source="alloc_kids" role="img" aria-label="こどもNISAありの場合の妻の資産の内訳の積み上げ棒グラフ"></div>
+  </section>
+
+  <section id="kids-chart">
+    <h2>子どもの資産（こどもNISA→成人のNISA）</h2>
+    <p class="lp-sub">横軸は妻の年齢です。長男は妻29歳、長女は妻32歳で生まれ、長男は妻47〜56歳、長女は妻50〜59歳の間が成人のつみたて投資枠への贈与期間です。教育費の山（妻44〜55歳）と重なります。</p>
+    <div class="lp-legend lp-legend-group"><b>長男</b><span><i class="lp-sw bar" data-alegend="son_p"></i>元本（贈与額）</span><span><i class="lp-sw bar" data-alegend="son_g"></i>運用益</span></div>
+    <div class="lp-legend lp-legend-group"><b>長女</b><span><i class="lp-sw bar" data-alegend="dau_p"></i>元本（贈与額）</span><span><i class="lp-sw bar" data-alegend="dau_g"></i>運用益</span></div>
+    <div class="lp-chart" data-draw="kchart" data-source="alloc_kids" role="img" aria-label="子ども2人のNISA資産を元本と運用益に分けた積み上げ棒グラフ"></div>
+  </section>
+
+  <section id="kids-detail">
+    <details>
+      <summary>贈与と子どもの資産の明細を見る</summary>
+      <div class="lp-tablewrap"><table data-draw="tkids" data-source="alloc_kids" data-row-key="age"></table></div>
+    </details>
+    <details>
+      <summary>妻の資産の明細を見る（こどもNISAあり）</summary>
+      <div class="lp-tablewrap"><table data-draw="talloc" data-source="alloc_kids" data-row-key="age"></table></div>
     </details>
   </section>
   </div>

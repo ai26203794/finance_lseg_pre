@@ -63,3 +63,4 @@ LSEG Workspace課題で使うペルソナ1（25歳女性・食品メーカー勤
 ## 追加（資産配分タブ）
 - `alloc.py`：妻の資産を安全資産・NISA・課税口座に分けて試算（`assumptions.json` の `alloc` で積立額・利回りを変更）。`build.py` が `data/alloc.csv` を出力します。
 - ページ上部のタブで「ライフプラン」と「資産配分（妻）」を切り替えます。
+- 「こどもNISAあり」タブ：`assumptions.json` の `alloc.kids` で設定。`build.py` が `data/alloc_kids.csv` を出力します（なしの場合は `data/alloc.csv`）。

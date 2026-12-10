@@ -71,7 +71,7 @@ body{margin:0;background:var(--color-bg)}
   <header id="top">
     <h1 class="lp-title">ペルソナ1 ライフプラン試算</h1>
     <div class="lp-mode"><span>金額の表示</span><select class="dash-select" data-modetoggle aria-label="金額の表示"><option value="real">実質（2026年の物価に換算）</option><option value="nom">名目（その年の金額）</option></select></div>
-    <nav class="lp-tabs" role="tablist"><button type="button" role="tab" data-tabbtn="plan" aria-selected="true">ライフプラン</button><button type="button" role="tab" data-tabbtn="alloc" aria-selected="false">資産配分（妻）</button></nav>
+    <nav class="lp-tabs" role="tablist"><button type="button" role="tab" data-tabbtn="plan" aria-selected="true">ライフプラン</button><button type="button" role="tab" data-tabbtn="alloc" aria-selected="false">資産配分（妻）</button><button type="button" role="tab" data-tabbtn="kids" aria-selected="false">こどもNISAあり</button></nav>
   </header>
 
   <div class="lp-tab" data-tab="plan">
@@ -214,6 +214,49 @@ body{margin:0;background:var(--color-bg)}
     </details>
   </section>
   </div>
+
+  <div class="lp-tab" data-tab="kids" hidden>
+  <section id="kids-intro">
+    <p class="lp-lead">「資産配分（妻）」と同じ積立方針に、子どもへの生前贈与を加えた場合です。子ども1人につき、生まれた年から毎年60万円（月5万円）をこどもNISAに贈与して積み立て、上限の600万円に達したら止めます（10年）。18歳になると成人のNISAに自動で移るので、そこから成人のつみたて投資枠の上限（年120万円）を毎年贈与し、生涯の非課税保有限度額1,800万円（こどもNISA分を含む）に達するまで続けます（10年）。贈与は夫婦の手取り収入の比率で按分します。</p>
+    <p class="lp-note">子どもの資産は使わない前提で、全額を危険資産（名目年5%）で運用します。年120万円の贈与は暦年贈与の非課税枠（受け取る人1人あたり年110万円）を10万円超えるため、贈与税1万円（特例税率10%）がかかり、親が負担する前提にしています。相続人への贈与は、亡くなる前7年以内の分が相続財産に足し戻されます。</p>
+  </section>
+
+  <section id="kids-cards" class="lp-cards">
+    <div class="lp-card"><span class="lp-card-label">妻の資産合計（65歳末）</span><span><span class="lp-card-value" data-draw="acard" data-source="alloc_kids" data-age="65" data-metric="total">—</span><span class="lp-unit">万円</span></span></div>
+    <div class="lp-card"><span class="lp-card-label">こどもNISAなしとの差（妻・65歳末）</span><span><span class="lp-card-value" data-draw="acard" data-source="alloc_kids" data-age="65" data-metric="diff">—</span><span class="lp-unit">万円</span></span></div>
+    <div class="lp-card"><span class="lp-card-label">子ども2人の資産（妻65歳時点）</span><span><span class="lp-card-value" data-draw="acard" data-source="alloc_kids" data-age="65" data-metric="kids">—</span><span class="lp-unit">万円</span></span></div>
+    <div class="lp-card"><span class="lp-card-label">妻の安全資産（65歳末）</span><span><span class="lp-card-value" data-draw="acard" data-source="alloc_kids" data-age="65" data-metric="safe">—</span><span class="lp-unit">万円</span></span></div>
+    <div class="lp-card"><span class="lp-card-label">妻の危険資産の割合（65歳末）</span><span><span class="lp-card-value" data-draw="acard" data-source="alloc_kids" data-age="65" data-metric="risky_pct">—</span><span class="lp-unit">%</span></span></div>
+  </section>
+
+  <section id="kids-wife-chart">
+    <h2>妻の資産の内訳（こどもNISAあり・25〜65歳の年末残高）</h2>
+    <p class="lp-sub">贈与の妻負担分は安全資産から出しています。カーソルを合わせると、その年の贈与額も出ます。</p>
+    <div class="lp-legend lp-legend-group"><b>安全資産</b><span><i class="lp-sw bar" data-alegend="safe_p"></i>①元本</span><span><i class="lp-sw bar" data-alegend="safe_i"></i>④利息（税引後）</span></div>
+    <div class="lp-legend lp-legend-group"><b>危険資産・NISA</b><span><i class="lp-sw bar" data-alegend="nisa_p"></i>②元本（非課税）</span><span><i class="lp-sw bar" data-alegend="nisa_g"></i>⑤運用益（非課税）</span></div>
+    <div class="lp-legend lp-legend-group"><b>危険資産・課税</b><span><i class="lp-sw bar" data-alegend="tax_p"></i>③元本（課税口座）</span><span><i class="lp-sw bar" data-alegend="tax_g"></i>⑥運用益（課税口座・税引前）</span></div>
+    <div class="lp-chart" data-draw="achart" data-source="alloc_kids" role="img" aria-label="こどもNISAありの場合の妻の資産の内訳の積み上げ棒グラフ"></div>
+  </section>
+
+  <section id="kids-chart">
+    <h2>子どもの資産（こどもNISA→成人のNISA）</h2>
+    <p class="lp-sub">横軸は妻の年齢です。長男は妻29歳、長女は妻32歳で生まれ、長男は妻47〜56歳、長女は妻50〜59歳の間が成人のつみたて投資枠への贈与期間です。教育費の山（妻44〜55歳）と重なります。</p>
+    <div class="lp-legend lp-legend-group"><b>長男</b><span><i class="lp-sw bar" data-alegend="son_p"></i>元本（贈与額）</span><span><i class="lp-sw bar" data-alegend="son_g"></i>運用益</span></div>
+    <div class="lp-legend lp-legend-group"><b>長女</b><span><i class="lp-sw bar" data-alegend="dau_p"></i>元本（贈与額）</span><span><i class="lp-sw bar" data-alegend="dau_g"></i>運用益</span></div>
+    <div class="lp-chart" data-draw="kchart" data-source="alloc_kids" role="img" aria-label="子ども2人のNISA資産を元本と運用益に分けた積み上げ棒グラフ"></div>
+  </section>
+
+  <section id="kids-detail">
+    <details>
+      <summary>贈与と子どもの資産の明細を見る</summary>
+      <div class="lp-tablewrap"><table data-draw="tkids" data-source="alloc_kids" data-row-key="age"></table></div>
+    </details>
+    <details>
+      <summary>妻の資産の明細を見る（こどもNISAあり）</summary>
+      <div class="lp-tablewrap"><table data-draw="talloc" data-source="alloc_kids" data-row-key="age"></table></div>
+    </details>
+  </section>
+  </div>
 </div>
 
 <p class="lp-foot">データ: このリポジトリの data/ フォルダのCSV（assumptions.json の前提で build.py が出力）。</p>
@@ -329,17 +372,22 @@ body{margin:0;background:var(--color-bg)}
     {k: 'nisa_p', label: '②NISAの元本', c: 0, o: 0.95}, {k: 'nisa_g', label: '⑤NISAの運用益', c: 0, o: 0.45},
     {k: 'tax_p', label: '③課税口座の元本', c: 1, o: 0.95}, {k: 'tax_g', label: '⑥課税口座の運用益', c: 1, o: 0.45}
   ];
-  function allocChart(el, rows, C){
+  const KD = [
+    {k: 'son_p', label: '長男 元本（贈与額）', c: 4, o: 0.95}, {k: 'son_g', label: '長男 運用益', c: 4, o: 0.45},
+    {k: 'dau_p', label: '長女 元本（贈与額）', c: 5, o: 0.95}, {k: 'dau_g', label: '長女 運用益', c: 5, o: 0.45}
+  ];
+  function allocChart(el, rows, C, LIST = AL, label = '妻の資産の内訳のグラフ', who = '妻'){
     el.replaceChildren();
     const sfx = '_' + modeOf();
-    const R = rows.map((d) => { const o = {age: +d.age, year: d.year, event: d.event}; AL.concat([{k: 'total'}, {k: 'invest'}, {k: 'sell'}, {k: 'surplus'}]).forEach((e) => { o[e.k] = num(d[e.k + sfx]) || 0; }); return o; });
+    const R = rows.map((d) => { const o = {age: +d.age, year: d.year, event: d.event}; LIST.concat([{k: 'total'}, {k: 'invest'}, {k: 'sell'}, {k: 'surplus'}, {k: 'gift_w'}, {k: 'gift_h'}]).forEach((e) => { o[e.k] = num(d[e.k + sfx]) || 0; }); return o; });
     const W = el.clientWidth || 600, H = 340, m = {t: 14, r: 12, b: 28, l: 60};
     const x = d3.scaleBand().domain(R.map((d) => d.age)).range([m.l + 16, W - m.r]).padding(0.15);
-    const y = d3.scaleLinear().domain([0, d3.max(R, (d) => d.total)]).nice().range([H - m.b, m.t]);
-    const svg = svgOf(el, W, H, '妻の資産の内訳のグラフ');
+    R.forEach((d) => { d.sum = d3.sum(LIST, (e) => Math.max(0, d[e.k])); });
+    const y = d3.scaleLinear().domain([0, d3.max(R, (d) => d.sum) || 1]).nice().range([H - m.b, m.t]);
+    const svg = svgOf(el, W, H, label);
     axes(svg, x, y, W, H, m, ageTicks(R.map((d) => d.age), W));
-    d3.stack().keys(AL.map((e) => e.k)).value((d, k) => Math.max(0, d[k]))(R).forEach((layer, i) => {
-      const e = AL[i];
+    d3.stack().keys(LIST.map((e) => e.k)).value((d, k) => Math.max(0, d[k]))(R).forEach((layer, i) => {
+      const e = LIST[i];
       svg.append('g').selectAll('rect').data(layer).join('rect').attr('x', (d) => x(d.data.age)).attr('width', x.bandwidth())
         .attr('y', (d) => y(d[1])).attr('height', (d) => Math.max(0, y(d[0]) - y(d[1]))).style('fill', C(e.c)).style('opacity', e.o);
     });
@@ -348,9 +396,10 @@ body{margin:0;background:var(--color-bg)}
     const tip = tipBox(el);
     svg.append('g').selectAll('rect').data(R).join('rect').attr('x', (d) => x(d.age)).attr('width', x.step()).attr('y', 0).attr('height', H - m.b).style('fill', 'transparent')
       .on('mousemove', (ev, d) => showTip(el, tip, cx(d),
-        [{text: `${d.age}歳末（${d.year}年）・${modeOf() === 'nom' ? '名目' : '実質'} 合計 ${fmt(d.total)}万円`}]
-          .concat(AL.map((e) => ({text: `${e.label} ${fmt(d[e.k])}万円`})))
-          .concat([{text: `この年の収支 ${fmt(d.surplus)}万円・危険資産への積立 ${fmt(d.invest)}万円` + (d.sell > 0 ? `・危険資産の売却 ${fmt(d.sell)}万円` : ''), ev: true}])
+        [{text: `${who}${d.age}歳末（${d.year}年）・${modeOf() === 'nom' ? '名目' : '実質'} 合計 ${fmt(d.sum)}万円`}]
+          .concat(LIST.map((e) => ({text: `${e.label} ${fmt(d[e.k])}万円`})))
+          .concat(LIST === AL ? [{text: `この年の収支 ${fmt(d.surplus)}万円・危険資産への積立 ${fmt(d.invest)}万円` + (d.gift_w > 0 ? `・こどもNISAへの贈与 ${fmt(d.gift_w)}万円` : '') + (d.sell > 0 ? `・危険資産の売却 ${fmt(d.sell)}万円` : ''), ev: true}]
+            : [{text: `この年の贈与 妻 ${fmt(d.gift_w)}万円・夫 ${fmt(d.gift_h)}万円`, ev: true}])
           .concat(d.event ? [{text: d.event, ev: true}] : [])))
       .on('mouseleave', () => { tip.hidden = true; });
   }
@@ -381,16 +430,19 @@ body{margin:0;background:var(--color-bg)}
     ex: (el, get, C) => { const s = get('expense'); if (s.status !== 'ok') return notReady(el, s); exChart(el, s.data, C); },
     thouse: (el, get) => { const s = get('houses'); if (s.status !== 'ok') return el.replaceChildren();
       table(el, s.data, [['area', '地域', ''], ['position', '位置づけ', ''], ['price', '価格帯の例', ''], ['size', '間取り・広さ', ''], ['access', '都心へのアクセス', 'w'], ['source', '出典', '']]); },
-    acard: (el, get) => { const s = get('alloc'); if (s.status !== 'ok') return notReady(el, s); el.replaceChildren();
+    acard: (el, get) => { const src = el.getAttribute('data-source') || 'alloc', s = get(src); if (s.status !== 'ok') return notReady(el, s); el.replaceChildren();
       const age = el.getAttribute('data-age'), metric = el.getAttribute('data-metric'), r = s.data.find((d) => d.age === age);
-      const sp = document.createElement('span'); sp.setAttribute('data-source', 'alloc'); sp.setAttribute('data-where', `age=${age}`);
+      const sp = document.createElement('span'); sp.setAttribute('data-source', src); sp.setAttribute('data-where', `age=${age}`);
       if (!r) { sp.textContent = '—'; el.appendChild(sp); return; }
       const v = metric === 'risky_pct' ? +r.risky_pct : +r[metric + '_' + modeOf()];
       sp.setAttribute('data-field', metric === 'risky_pct' ? 'risky_pct' : metric + '_' + modeOf()); sp.textContent = fmt(v); el.appendChild(sp); },
-    achart: (el, get, C) => { const s = get('alloc'); if (s.status !== 'ok') return notReady(el, s); allocChart(el, s.data, C); },
-    talloc: (el, get) => { const s = get('alloc'); if (s.status !== 'ok') return el.replaceChildren();
+    achart: (el, get, C) => { const s = get(el.getAttribute('data-source') || 'alloc'); if (s.status !== 'ok') return notReady(el, s); allocChart(el, s.data, C); },
+    kchart: (el, get, C) => { const s = get(el.getAttribute('data-source') || 'alloc_kids'); if (s.status !== 'ok') return notReady(el, s); allocChart(el, s.data.filter((d) => +d.age >= 29), C, KD, '子どものこどもNISA資産の内訳のグラフ', '妻'); },
+    talloc: (el, get) => { const s = get(el.getAttribute('data-source') || 'alloc'); if (s.status !== 'ok') return el.replaceChildren();
       table(el, s.data, [['age', '年齢', ''], ['year', '年', ''], ['surplus', '収支', 'm'], ['invest', '危険資産への積立', 'm'], ['sell', '危険資産の売却', 'm'], ['safe_p', '①安全資産 元本', 'm'], ['safe_i', '④安全資産 利息', 'm'],
-        ['nisa_p', '②NISA 元本', 'm'], ['nisa_g', '⑤NISA 運用益', 'm'], ['tax_p', '③課税口座 元本', 'm'], ['tax_g', '⑥課税口座 運用益', 'm'], ['total', '合計', 'm'], ['risky_pct', '危険資産の割合（%）', 'n'], ['event', 'イベント', 'w']]); },
+        ['nisa_p', '②NISA 元本', 'm'], ['nisa_g', '⑤NISA 運用益', 'm'], ['tax_p', '③課税口座 元本', 'm'], ['tax_g', '⑥課税口座 運用益', 'm'], ['total', '合計', 'm'], ['risky_pct', '危険資産の割合（%）', 'n'], ['gift_w', 'こどもNISA 妻の贈与', 'm'], ['gift_h', '同 夫の贈与', 'm'], ['kids', '子ども2人の資産', 'm'], ['diff', 'こどもNISAなしとの差', 'm'], ['event', 'イベント', 'w']]); },
+    tkids: (el, get) => { const s = get(el.getAttribute('data-source') || 'alloc_kids'); if (s.status !== 'ok') return el.replaceChildren();
+      table(el, s.data.filter((d) => +d.age >= 29), [['age', '妻の年齢', ''], ['year', '年', ''], ['gift', '贈与額（2人分）', 'm'], ['gift_w', 'うち妻', 'm'], ['gift_h', 'うち夫（贈与税を含む）', 'm'], ['son_p', '長男 元本', 'm'], ['son_g', '長男 運用益', 'm'], ['dau_p', '長女 元本', 'm'], ['dau_g', '長女 運用益', 'm'], ['kids', '子ども2人の資産', 'm'], ['diff', '妻の資産 なしとの差', 'm'], ['event', 'イベント', 'w']]); },
     tevents: (el, get) => { const s = get('events'); if (s.status !== 'ok') return el.replaceChildren();
       table(el, s.data, [['age', '本人の年齢', ''], ['year', '開始年', ''], ['event', 'イベント', 'w'], ['household', '世帯の必要額', 'm'], ['mine', '本人負担', 'm']]); },
     tscen: (el, get) => { const s = get('scenarios'); if (s.status !== 'ok') return el.replaceChildren();
@@ -406,7 +458,7 @@ body{margin:0;background:var(--color-bg)}
     document.querySelectorAll('[data-legend]').forEach((el) => { const k = el.getAttribute('data-legend');
       const c = k === 'ok' ? 'var(--color-ok)' : k === 'bad' ? 'var(--color-bad)' : k === 'ev' ? 'var(--cds-chart-axis)' : C(+k);
       if (el.classList.contains('dash')) el.style.borderColor = c; else el.style.background = c; });
-    document.querySelectorAll('[data-alegend]').forEach((el) => { const s = AL.find((e) => e.k === el.getAttribute('data-alegend')); if (!s) return; el.style.background = C(s.c); el.style.opacity = s.o; });
+    document.querySelectorAll('[data-alegend]').forEach((el) => { const s = AL.concat(KD).find((e) => e.k === el.getAttribute('data-alegend')); if (!s) return; el.style.background = C(s.c); el.style.opacity = s.o; });
     document.querySelectorAll('[data-exlegend]').forEach((el) => { const s = EX.find((e) => e.key === el.getAttribute('data-exlegend')); if (!s) return; el.style.background = C(s.c); el.style.opacity = s.o; });
   }
   // タブ切り替え。表示中のタブだけ幅が分かるので、切り替えたら描き直す
@@ -420,7 +472,7 @@ body{margin:0;background:var(--color-bg)}
   }
 
   const D = {}; let failed = false;
-  const FILES = ['annual', 'events', 'scenarios', 'headline', 'household', 'income', 'expense', 'houses', 'alloc'];
+  const FILES = ['annual', 'events', 'scenarios', 'headline', 'household', 'income', 'expense', 'houses', 'alloc', 'alloc_kids'];
   const get = (id) => D[id] ? {status: 'ok', data: D[id]} : {status: failed ? 'error' : 'loading', data: []};
   function renderAll(){ Object.entries(DRAWS).forEach(([n, fn]) => document.querySelectorAll(`[data-draw="${n}"]`).forEach((el) => fn(el, get, C))); colorLegends(C); }
   renderAll();
