@@ -159,16 +159,52 @@
           .concat(STRESS.map((s, i) => ({text: `${s.label} ${fmt(d['s' + i])}万円`})))); })
       .on('mouseleave', () => { tip.hidden = true; guide.style('opacity', 0); });
   }
+  // 家族4人の資産（妻の年齢で5年おき）。妻・夫は資産合計、子どもはこどもNISA→成人のNISAの評価額
+  const FAM = [{k: 'w', label: '妻', c: 2}, {k: 'h', label: '夫', c: 3}, {k: 'son', label: '長男', c: 4}, {k: 'dau', label: '長女', c: 5}];
+  function familyChart(el, wRows, hRows, C){
+    el.replaceChildren();
+    const sfx = '_' + modeOf(), hBy = {};
+    hRows.forEach((d) => { hBy[+d.age - 1] = d; });
+    const R = wRows.filter((d) => +d.age % 5 === 0 && +d.age >= 30).map((d) => {
+      const a = +d.age, h = hBy[a];
+      const o = {age: a, year: d.year, w: num(d['total' + sfx]), h: h ? num(h['total' + sfx]) : null,
+        son: (num(d['son_p' + sfx]) || 0) + (num(d['son_g' + sfx]) || 0), dau: (num(d['dau_p' + sfx]) || 0) + (num(d['dau_g' + sfx]) || 0)};
+      o.parents = (o.w || 0) + (o.h || 0); o.kids = o.son + o.dau; o.all = o.parents + o.kids; o.kshare = o.all > 0 ? o.kids / o.all : 0;
+      return o; });
+    const W = el.clientWidth || 600, H = 360, m = {t: 26, r: 12, b: 28, l: 64};
+    const x0 = d3.scaleBand().domain(R.map((d) => d.age)).range([m.l + 6, W - m.r]).paddingInner(0.22).paddingOuter(0.05);
+    const x1 = d3.scaleBand().domain(FAM.map((f) => f.k)).range([0, x0.bandwidth()]).padding(0.06);
+    const vals = R.flatMap((d) => FAM.map((f) => d[f.k] || 0));
+    const y = d3.scaleLinear().domain([Math.min(0, d3.min(vals)), d3.max(vals) || 1]).nice().range([H - m.b, m.t]);
+    const svg = svgOf(el, W, H, '家族4人の資産を妻の年齢5年おきに並べた棒グラフ');
+    axes(svg, x0, y, W, H, m, R.map((d) => d.age).filter((a) => W >= 600 || a % 10 === 0));
+    svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(0)).attr('y2', y(0)).style('stroke', 'var(--cds-chart-reference)');
+    const g = svg.append('g').selectAll('g').data(R).join('g').attr('transform', (d) => `translate(${x0(d.age)},0)`);
+    g.selectAll('rect').data((d) => FAM.filter((f) => d[f.k] !== null).map((f) => ({f, v: d[f.k]}))).join('rect')
+      .attr('x', (e) => x1(e.f.k)).attr('width', x1.bandwidth()).attr('y', (e) => y(Math.max(0, e.v))).attr('height', (e) => Math.abs(y(e.v) - y(0)))
+      .style('fill', (e) => C(e.f.c)).attr('rx', 1);
+    // 子ども2人の割合（家族の資産合計に占める割合）
+    svg.append('g').selectAll('text').data(R).join('text').attr('x', (d) => x0(d.age) + x0.bandwidth() / 2).attr('y', m.t - 10).attr('text-anchor', 'middle')
+      .text((d) => (W < 600 && d.age % 10 !== 0) ? '' : Math.round(d.kshare * 100) + '%');
+    const tip = tipBox(el);
+    svg.append('g').selectAll('rect').data(R).join('rect').attr('x', (d) => x0(d.age) - x0.step() * x0.paddingInner() / 2).attr('width', x0.step()).attr('y', 0).attr('height', H - m.b).style('fill', 'transparent')
+      .on('mousemove', (ev, d) => showTip(el, tip, x0(d.age) + x0.bandwidth() / 2, [{text: `妻${d.age}歳・夫${d.age + 1}歳・長男${d.age - 29}歳・長女${d.age - 32}歳（${d.year}年末）・${modeOf() === 'nom' ? '名目' : '実質'}`}]
+        .concat(FAM.map((f) => ({text: `${f.label} ${d[f.k] === null ? '—（100歳で計算終了）' : fmt(d[f.k]) + '万円'}`})))
+        .concat([{text: `家族の合計 ${fmt(d.all)}万円（親 ${fmt(d.parents)}・子ども ${fmt(d.kids)}）・子どもの割合 ${Math.round(d.kshare * 100)}%`, ev: true}])))
+      .on('mouseleave', () => { tip.hidden = true; });
+  }
   // 資産配分の再計算（alloc.py と同じ計算をページ上で行う）。条件を変えると「こどもNISAあり」タブのグラフが変わる
   const TAXR = 0.20315;
-  function simulate(base, SP, person, mo, kidStart, kidsOn = true, rr = SP.risky_rate){
+  function simulate(base, SP, person, mo, kidStart, kidsOn = true, rr = SP.risky_rate, wifeTo = SP.to_age, ownTo = 999){
     const H = person === 'h', K = SP.kids;
     let sp = H ? SP.h_start : SP.w_start, si = 0, nv = 0, nb = 0, tv = 0, tb = 0;
     const kv = [0, 0], kb = [0, 0], out = [];
     base.forEach((r) => {
       const a = +r.wife_age, f = +r.defl, share = +r.share, surplus = H ? +r.h_surplus : +r.w_surplus, pa = H ? a + 1 : a;
+      if (a > wifeTo || pa > ownTo) return;
       let plan = (pa < SP.switch_age ? SP.monthly_before : SP.monthly_after) * 12;
       if (H && pa > SP.h_retire_age) plan = 0;
+      if (!H && pa > SP.w_retire_age) plan = 0;
       if (mo && mo.from <= pa && pa <= mo.to) plan = mo.m * 12;
       const safe = sp + si;
       let gift = 0, gtax = 0;
@@ -223,8 +259,11 @@
       if (b.status !== 'ok') return get(id);
       if (!SIMCACHE) {
         const mo = (p) => { const s = SIMSET[p]; return s.m === 5 ? null : {from: Math.min(s.from, s.to), to: Math.max(s.from, s.to), m: s.m}; };
-        const r = SIMSET.r, w0 = toRows(simulate(b.data, SP, 'w', null, 0, false, r)), h0 = toRows(simulate(b.data, SP, 'h', null, 0, false, r));
-        SIMCACHE = {alloc: w0, alloc_h: h0, alloc_kids: toRows(simulate(b.data, SP, 'w', mo('w'), SIMSET.ks, true, r), w0), alloc_kids_h: toRows(simulate(b.data, SP, 'h', mo('h'), SIMSET.ks, true, r), h0)};
+        const r = SIMSET.r, T = SP.kids_to_age;
+        // 「資産配分」タブは妻65歳末まで、「こどもNISAあり」タブは妻・夫とも本人100歳末まで
+        const w0 = toRows(simulate(b.data, SP, 'w', null, 0, false, r)), h0 = toRows(simulate(b.data, SP, 'h', null, 0, false, r));
+        const w0L = toRows(simulate(b.data, SP, 'w', null, 0, false, r, T, T)), h0L = toRows(simulate(b.data, SP, 'h', null, 0, false, r, T, T));
+        SIMCACHE = {alloc: w0, alloc_h: h0, alloc_kids: toRows(simulate(b.data, SP, 'w', mo('w'), SIMSET.ks, true, r, T, T), w0L), alloc_kids_h: toRows(simulate(b.data, SP, 'h', mo('h'), SIMSET.ks, true, r, T, T), h0L)};
       }
       return {status: 'ok', data: SIMCACHE[id]};
     };
@@ -346,6 +385,7 @@
       const sfx = '_' + modeOf(), hs = {}; h.data.forEach((d) => { hs[+d.age - 1] = +d['safe' + sfx]; });
       let best = null; w.data.forEach((d) => { const a = +d.age; if (a < 31 || a > 37) return; const v = +d['safe' + sfx] + (hs[a] || 0); if (!best || v < best.v) best = {a, v}; });
       const el1 = el.getAttribute('data-part') === 'age'; el.textContent = best ? (el1 ? String(best.a) : fmt(best.v)) : '—'; },
+    family: (el, get, C) => { const w = get('alloc_kids'), h = get('alloc_kids_h'); if (w.status !== 'ok' || h.status !== 'ok') return notReady(el, w.status !== 'ok' ? w : h); familyChart(el, w.data, h.data, C); },
     pfpie: (el, get, C) => { PFGET = get; pfPie(el, get, C); },
     pftable: (el, get) => { PFGET = get; pfTable(el, get, el.getAttribute('data-set') || 'all'); },
     pfval: (el, get) => { PFGET = get; pfValue(el, get); },
@@ -369,6 +409,7 @@
       if (el.classList.contains('dash')) el.style.borderColor = c; else el.style.background = c; });
     document.querySelectorAll('[data-alegend]').forEach((el) => { const s = AL.concat(KD).find((e) => e.k === el.getAttribute('data-alegend')); if (!s) return; el.style.background = C(s.c); el.style.opacity = s.o; });
     document.querySelectorAll('[data-slegend]').forEach((el) => { const s = STRESS[+el.getAttribute('data-slegend')]; if (!s) return; if (s.da) { el.style.background = 'none'; el.style.borderTop = `2px dashed ${C(s.c)}`; el.style.height = '0'; } else el.style.background = C(s.c); });
+    document.querySelectorAll('[data-famlegend]').forEach((el) => { el.style.background = C(+el.getAttribute('data-famlegend')); });
     document.querySelectorAll('[data-pflegend]').forEach((el) => { el.style.background = C(+el.getAttribute('data-pflegend')); });
     document.querySelectorAll('[data-exlegend]').forEach((el) => { const s = EX.find((e) => e.key === el.getAttribute('data-exlegend')); if (!s) return; el.style.background = C(s.c); el.style.opacity = s.o; });
   }

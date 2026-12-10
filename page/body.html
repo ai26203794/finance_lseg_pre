@@ -207,8 +207,8 @@
   </section>
 
   <section id="kids-wife-chart">
-    <h2>妻の資産の内訳（こどもNISAあり・25〜65歳の年末残高）</h2>
-    <p class="lp-sub">贈与の妻負担分は安全資産から出しています。カーソルを合わせると、その年の贈与額も出ます。</p>
+    <h2>妻の資産の内訳（こどもNISAあり・25〜100歳の年末残高）</h2>
+    <p class="lp-sub">贈与の妻負担分は安全資産から出しています。カーソルを合わせると、その年の贈与額も出ます。定年（65歳）の翌年からは積み立てず、毎年の赤字（年金と生活費・医療費・介護費の差）を安全資産→課税口座→NISAの順に取り崩します。</p>
     <div class="lp-legend lp-legend-group"><b>安全資産</b><span><i class="lp-sw bar" data-alegend="safe_p"></i>①元本</span><span><i class="lp-sw bar" data-alegend="safe_i"></i>④利息（税引後）</span></div>
     <div class="lp-legend lp-legend-group"><b>危険資産・NISA</b><span><i class="lp-sw bar" data-alegend="nisa_p"></i>②元本（非課税）</span><span><i class="lp-sw bar" data-alegend="nisa_g"></i>⑤運用益（非課税）</span></div>
     <div class="lp-legend lp-legend-group"><b>危険資産・課税</b><span><i class="lp-sw bar" data-alegend="tax_p"></i>③元本（課税口座）</span><span><i class="lp-sw bar" data-alegend="tax_g"></i>⑥運用益（課税口座・税引前）</span></div>
@@ -229,7 +229,8 @@
   </section>
 
   <section id="kids-h-chart">
-    <h2>夫の資産の内訳（26〜66歳の年末残高）</h2>
+    <h2>夫の資産の内訳（26〜100歳の年末残高）</h2>
+    <p class="lp-sub">横軸は夫の年齢です。妻と同じく、定年（65歳）の翌年からは積み立てず、赤字を安全資産→課税口座→NISAの順に取り崩します。</p>
     <div class="lp-legend lp-legend-group"><b>安全資産</b><span><i class="lp-sw bar" data-alegend="safe_p"></i>①元本</span><span><i class="lp-sw bar" data-alegend="safe_i"></i>④利息（税引後）</span></div>
     <div class="lp-legend lp-legend-group"><b>危険資産・NISA</b><span><i class="lp-sw bar" data-alegend="nisa_p"></i>②元本（非課税）</span><span><i class="lp-sw bar" data-alegend="nisa_g"></i>⑤運用益（非課税）</span></div>
     <div class="lp-legend lp-legend-group"><b>危険資産・課税</b><span><i class="lp-sw bar" data-alegend="tax_p"></i>③元本（課税口座）</span><span><i class="lp-sw bar" data-alegend="tax_g"></i>⑥運用益（課税口座・税引前）</span></div>
@@ -267,6 +268,13 @@
       <summary>夫の資産の明細を見る（こどもNISAあり）</summary>
       <div class="lp-tablewrap"><table data-draw="talloc" data-source="alloc_kids_h" data-row-key="age"></table></div>
     </details>
+  </section>
+
+  <section id="kids-family">
+    <h2>家族4人の資産（妻の年齢で5年おき）</h2>
+    <p class="lp-sub">妻・夫は資産合計（安全資産＋危険資産）、長男・長女はこどもNISA→成人のNISAの評価額です。棒の上の%は、家族4人の資産合計のうち子ども2人の分の割合で、親から子への資産の移り変わり（生前贈与と、子どもの資産の運用による成長）を表します。夫は妻より1歳上で、夫が100歳になる年（妻99歳）までの計算です。相続（親が亡くなったときの資産の移転）はこの試算に含めていません。</p>
+    <div class="lp-legend"><span><i class="lp-sw bar" data-famlegend="2"></i>妻</span><span><i class="lp-sw bar" data-famlegend="3"></i>夫</span><span><i class="lp-sw bar" data-famlegend="4"></i>長男</span><span><i class="lp-sw bar" data-famlegend="5"></i>長女</span></div>
+    <div class="lp-chart" data-draw="family" role="img" aria-label="家族4人の資産を妻の年齢5年おきに横に並べた棒グラフ"></div>
   </section>
   </div>
 

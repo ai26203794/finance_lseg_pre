@@ -5,8 +5,9 @@ A=json.load(open('assumptions.json',encoding='utf-8'))
 P=A['alloc']
 TAX=0.20315
 
-def run(sc='hyojun', kids=None, person='w', monthly_override=None, kid_start=None):
-    """person='w' は妻、'h' は夫（年齢は夫の年齢＝妻＋1歳で出力。積立は夫の年齢で40歳から増額、夫の定年の年（65歳）まで）。"""
+def run(sc='hyojun', kids=None, person='w', monthly_override=None, kid_start=None, to_age=None, own_to=None):
+    """to_age は妻の年齢で何歳末まで計算するか（省略時は alloc.to_age＝65）、own_to は本人の年齢の上限（夫を100歳で止めるときなど）。
+    person='w' は妻、'h' は夫（年齢は夫の年齢＝妻＋1歳で出力。積立は夫の年齢で40歳から増額、夫の定年の年（65歳）まで）。"""
     H=(person=='h')
     K=P.get('kids',{}); kids=K.get('on',False) if kids is None else kids
     kv=[0.0,0.0]; kb=[0.0,0.0]
@@ -16,11 +17,13 @@ def run(sc='hyojun', kids=None, person='w', monthly_override=None, kid_start=Non
     out=[]
     for r in R:
         a=r['age']
-        if a>P['to_age']: break
+        if a>(P['to_age'] if to_age is None else to_age): break
         f=r['defl']; surplus=r['h_surplus'] if H else r['surplus']
         pa=a+1 if H else a
+        if own_to is not None and pa>own_to: break
         plan=(P['monthly_before']*12 if pa<P['switch_age'] else P['monthly_after']*12)
         if H and pa>P.get('h_retire_age',65): plan=0.0
+        if (not H) and pa>P.get('w_retire_age',65): plan=0.0  # 定年後は積み立てない
         mo=monthly_override if monthly_override is not None else P.get('monthly_override')
         if mo:
             for lo_,hi_,mm in mo:

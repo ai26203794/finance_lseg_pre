@@ -9,7 +9,7 @@ body=open(os.path.join(HERE,'body.html'),encoding='utf-8').read()
 core=open(os.path.join(HERE,'core.js'),encoding='utf-8').read()
 import json
 _A=json.load(open(os.path.join(ROOT,'assumptions.json'),encoding='utf-8')); _P=_A['alloc']; _K=_P['kids']
-_SP={'w_start':_A['base']['start_assets'],'h_start':_A['base']['h_start_assets'],'monthly_before':_P['monthly_before'],'monthly_after':_P['monthly_after'],'switch_age':_P['switch_age'],'h_retire_age':_P['h_retire_age'],'safe_rate':_P['safe_rate'],'risky_rate':_P['risky_rate'],
+_SP={'w_start':_A['base']['start_assets'],'h_start':_A['base']['h_start_assets'],'monthly_before':_P['monthly_before'],'monthly_after':_P['monthly_after'],'switch_age':_P['switch_age'],'h_retire_age':_P['h_retire_age'],'w_retire_age':_P.get('w_retire_age',65),'to_age':_P['to_age'],'kids_to_age':_P.get('kids_to_age',100),'safe_rate':_P['safe_rate'],'risky_rate':_P['risky_rate'],
      'kids':{k:_K[k] for k in ('birth_ages','annual','cap','max_child_age','adult_from','adult_annual','total_cap','gift_free','gift_tax_rate')}}
 core='  // 試算の前提（assumptions.json から gen.py が書き込み）\n  const SP = '+json.dumps(_SP,ensure_ascii=False)+';\n'+core
 FILES=['annual','events','scenarios','headline','household','income','expense','houses','alloc','alloc_kids','alloc_h','alloc_kids_h','alloc_base','funds','expret']

@@ -119,10 +119,13 @@ with open('data/houses.csv','w',newline='',encoding='utf-8') as fp:
     w=csv.writer(fp); w.writerow(['area','position','price','size','access','source']); w.writerows(HOUSES)
 # alloc（資産配分・妻・定年前）：こどもNISAなし（alloc.csv）とあり（alloc_kids.csv）
 import alloc
-AR0=alloc.run('hyojun',kids=False); ARK=alloc.run('hyojun',kids=True)
-HR0=alloc.run('hyojun',kids=False,person='h'); HRK=alloc.run('hyojun',kids=True,person='h')
+T100=A['alloc'].get('kids_to_age',100)
+AR0=alloc.run('hyojun',kids=False); ARK=alloc.run('hyojun',kids=True,to_age=T100,own_to=T100)
+HR0=alloc.run('hyojun',kids=False,person='h'); HRK=alloc.run('hyojun',kids=True,person='h',to_age=T100,own_to=T100)
+# 「こどもNISAあり」との差を100歳まで出すための、こどもNISAなしの100歳までの計算
+AR0L=alloc.run('hyojun',kids=False,to_age=T100,own_to=T100); HR0L=alloc.run('hyojun',kids=False,person='h',to_age=T100,own_to=T100)
 ks=['surplus','invest','sell','safe_p','safe_i','nisa_p','nisa_g','tax_p','tax_g','total','safe','nisa','taxable','gift','gift_w','gift_h','son_p','son_g','dau_p','dau_g','kids','total_nokids','diff']
-for fname,AR,BASE in (('alloc',AR0,AR0),('alloc_kids',ARK,AR0),('alloc_h',HR0,HR0),('alloc_kids_h',HRK,HR0)):
+for fname,AR,BASE in (('alloc',AR0,AR0),('alloc_kids',ARK,AR0L),('alloc_h',HR0,HR0),('alloc_kids_h',HRK,HR0L)):
     with open(f'data/{fname}.csv','w',newline='',encoding='utf-8') as fp:
         w=csv.writer(fp)
         w.writerow(['age','year','risky_pct']+[f'{k}_{m}' for k in ks for m in ('real','nom')]+['event'])
@@ -135,7 +138,7 @@ RB=json.load(open('output/rows_hyojun.json',encoding='utf-8'))
 with open('data/alloc_base.csv','w',newline='',encoding='utf-8') as fp:
     w=csv.writer(fp); w.writerow(['wife_age','year','defl','w_surplus','h_surplus','share','event'])
     for r in RB:
-        if r['age']>A['alloc']['to_age']: break
+        if r['age']>A['alloc'].get('kids_to_age',100): break
         w.writerow([r['age'],r['year'],round(r['defl'],6),round(r['surplus'],4),round(r['h_surplus'],4),round(r['share'],6),r['event']])
 # funds.csv・expret.csv は手入力の参考データ（リッパー資料・運用会社・GPIFより）。build.py では上書きしません
 print('data/ にCSVを出力しました')
