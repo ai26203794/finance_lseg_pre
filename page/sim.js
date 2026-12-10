@@ -1,6 +1,6 @@
   // 資産配分の再計算（alloc.py と同じ計算をページ上で行う）。条件を変えると「こどもNISAあり」タブのグラフが変わる
   const TAXR = 0.20315;
-  function simulate(base, SP, person, mo, kidStart){
+  function simulate(base, SP, person, mo, kidStart, kidsOn = true, rr = SP.risky_rate){
     const H = person === 'h', K = SP.kids;
     let sp = H ? SP.h_start : SP.w_start, si = 0, nv = 0, nb = 0, tv = 0, tb = 0;
     const kv = [0, 0], kb = [0, 0], out = [];
@@ -11,7 +11,7 @@
       if (mo && mo.from <= pa && pa <= mo.to) plan = mo.m * 12;
       const safe = sp + si;
       let gift = 0, gtax = 0;
-      K.birth_ages.forEach((b, i) => {
+      if (kidsOn) K.birth_ages.forEach((b, i) => {
         const ca = a - b; let g = 0;
         if (kidStart <= ca && ca <= K.max_child_age && kb[i] < K.cap - 1e-9) g = Math.min(K.annual, K.cap - kb[i]);
         else if (ca >= K.adult_from && kb[i] < K.total_cap - 1e-9) g = Math.min(K.adult_annual, K.total_cap - kb[i]);
@@ -33,7 +33,7 @@
       const room = Math.max(0, Math.min(360, 1800 - nb)), invN = Math.min(inv, room), invT = inv - invN;
       nv += invN; nb += invN; tv += invT; tb += invT;
       if (sp + si > 0) si += (sp + si) * SP.safe_rate * (1 - TAXR);
-      nv *= 1 + SP.risky_rate; tv *= 1 + SP.risky_rate; kv[0] *= 1 + SP.risky_rate; kv[1] *= 1 + SP.risky_rate;
+      nv *= 1 + rr; tv *= 1 + rr; kv[0] *= 1 + rr; kv[1] *= 1 + rr;
       const o = {age: pa, wife_age: a, year: r.year, event: r.event, defl: f, surplus, invest: inv, sell, safe_p: sp, safe_i: si, nisa_p: nb, nisa_g: nv - nb, tax_p: tb, tax_g: tv - tb,
         total: sp + si + nv + tv, gift, gift_w: giftMine, gift_h: gift + gtax - giftMine, son_p: kb[0], son_g: kv[0] - kb[0], dau_p: kb[1], dau_g: kv[1] - kb[1]};
       o.safe = o.safe_p + o.safe_i; o.nisa = o.nisa_p + o.nisa_g; o.taxable = o.tax_p + o.tax_g; o.kids = o.son_p + o.son_g + o.dau_p + o.dau_g;

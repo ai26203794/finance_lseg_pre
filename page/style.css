@@ -46,3 +46,5 @@
 .lp-simrow{display:flex;flex-wrap:wrap;align-items:center;gap:var(--cds-gap-sm);font-size:var(--cds-font-size-body);margin-bottom:var(--cds-gap-sm)}
 .lp-simrow b{min-width:6em;font-weight:var(--cds-font-weight-medium)}
 .lp-btn{font:inherit;font-size:var(--cds-font-size-caption);padding:4px 12px;border:1px solid var(--color-border-line);border-radius:var(--cds-radius);background:var(--color-panel);color:var(--color-fg);cursor:pointer}
+.lp-mode{flex-wrap:wrap}
+.lp-sep{width:var(--cds-gap-md)}

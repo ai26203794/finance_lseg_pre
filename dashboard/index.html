@@ -49,11 +49,13 @@
 .lp-simrow{display:flex;flex-wrap:wrap;align-items:center;gap:var(--cds-gap-sm);font-size:var(--cds-font-size-body);margin-bottom:var(--cds-gap-sm)}
 .lp-simrow b{min-width:6em;font-weight:var(--cds-font-weight-medium)}
 .lp-btn{font:inherit;font-size:var(--cds-font-size-caption);padding:4px 12px;border:1px solid var(--color-border-line);border-radius:var(--cds-radius);background:var(--color-panel);color:var(--color-fg);cursor:pointer}
+.lp-mode{flex-wrap:wrap}
+.lp-sep{width:var(--cds-gap-md)}
 </style>
 <div class="lp" data-read lang="ja">
   <header id="top">
     <h1 class="lp-title">ペルソナ1 ライフプラン試算</h1>
-    <div class="lp-mode"><span>金額の表示</span><select class="dash-select" data-modetoggle aria-label="金額の表示"><option value="real">実質（2026年の物価に換算）</option><option value="nom">名目（その年の金額）</option></select></div>
+    <div class="lp-mode"><span>金額の表示</span><select class="dash-select" data-modetoggle aria-label="金額の表示"><option value="real">実質（2026年の物価に換算）</option><option value="nom">名目（その年の金額）</option></select><span class="lp-sep"></span><span>危険資産の期待リターン（名目・年）</span><select class="dash-select" data-sim="r" aria-label="危険資産の期待リターン"><option value="0">0%</option><option value="0.005">0.5%</option><option value="0.01">1%</option><option value="0.015">1.5%</option><option value="0.02">2%</option><option value="0.025">2.5%</option><option value="0.03">3%</option><option value="0.035">3.5%</option><option value="0.04">4%</option><option value="0.045">4.5%</option><option value="0.05">5%（初期値）</option><option value="0.055">5.5%</option><option value="0.06">6%</option><option value="0.065">6.5%</option><option value="0.07">7%</option><option value="0.075">7.5%</option><option value="0.08">8%</option><option value="0.085">8.5%</option><option value="0.09">9%</option><option value="0.095">9.5%</option><option value="0.1">10%</option></select><span>（「資産配分」「こどもNISAあり」タブに反映。「ライフプラン」タブは年4%のまま）</span></div>
     <nav class="lp-tabs" role="tablist"><button type="button" role="tab" data-tabbtn="plan" aria-selected="true">ライフプラン</button><button type="button" role="tab" data-tabbtn="alloc" aria-selected="false">資産配分（妻）</button><button type="button" role="tab" data-tabbtn="kids" aria-selected="false">こどもNISAあり</button></nav>
   </header>
 
@@ -170,7 +172,7 @@
   <div class="lp-tab" data-tab="alloc" hidden>
   <section id="alloc-intro">
     <p class="lp-lead">妻の資産を安全資産と危険資産に分け、定年と退職金の受け取り（65歳末）までの積み上がり方を見ます。危険資産へは40歳になるまで毎月5万円、40歳から65歳まで毎月10万円を積み立て、NISA（非課税）の枠を先に使い、生涯枠1,800万円を超えた分は課税口座で買います。それ以外の黒字は安全資産に置きます。住宅の頭金などの大きな支出は安全資産から払い、足りない場合だけ危険資産（課税口座→NISAの順）を売ります。</p>
-    <p class="lp-note">単位は万円。収支は「ライフプラン」タブの標準シナリオの本人分。利回りは仮置きで、安全資産は名目年1.5%（利子に20.315%課税）、危険資産は名目年5%（課税口座の運用益は売却時に課税、グラフは税引前の評価額）。65歳の退職金（1,500万円）は方針どおり安全資産に入れています。定年後の取り崩しや退職金の配分はこの後に検討します。</p>
+    <p class="lp-note">単位は万円。収支は「ライフプラン」タブの標準シナリオの本人分。利回りは仮置きで、安全資産は名目年1.5%（利子に20.315%課税）、危険資産は初期値で名目年5%（ページ上部で変更できます。課税口座の運用益は売却時に課税、グラフは税引前の評価額）。65歳の退職金（1,500万円）は方針どおり安全資産に入れています。定年後の取り崩しや退職金の配分はこの後に検討します。</p>
   </section>
 
   <section id="alloc-cards" class="lp-cards">
@@ -235,7 +237,7 @@
   <div class="lp-tab" data-tab="kids" hidden>
   <section id="kids-intro">
     <p class="lp-lead">「資産配分（妻）」と同じ積立方針に、子どもへの生前贈与を加えた場合です。子ども1人につき、生まれた年から毎年60万円（月5万円）をこどもNISAに贈与して積み立て、上限の600万円に達したら止めます（10年）。18歳になると成人のNISAに自動で移るので、そこから成人のつみたて投資枠の上限（年120万円）を毎年贈与し、生涯の非課税保有限度額1,800万円（こどもNISA分を含む）に達するまで続けます（10年）。贈与は夫婦の手取り収入の比率で按分します。</p>
-    <p class="lp-note">子どもの資産は使わない前提で、全額を危険資産（名目年5%）で運用します。年120万円の贈与は暦年贈与の非課税枠（受け取る人1人あたり年110万円）を10万円超えるため、贈与税1万円（特例税率10%）がかかり、親が負担する前提にしています。相続人への贈与は、亡くなる前7年以内の分が相続財産に足し戻されます。</p>
+    <p class="lp-note">子どもの資産は使わない前提で、全額を危険資産（初期値は名目年5%、ページ上部で変更可）で運用します。年120万円の贈与は暦年贈与の非課税枠（受け取る人1人あたり年110万円）を10万円超えるため、贈与税1万円（特例税率10%）がかかり、親が負担する前提にしています。相続人への贈与は、亡くなる前7年以内の分が相続財産に足し戻されます。</p>
   </section>
 
   <section id="kids-sim">
@@ -490,7 +492,7 @@
   }
   // 資産配分の再計算（alloc.py と同じ計算をページ上で行う）。条件を変えると「こどもNISAあり」タブのグラフが変わる
   const TAXR = 0.20315;
-  function simulate(base, SP, person, mo, kidStart){
+  function simulate(base, SP, person, mo, kidStart, kidsOn = true, rr = SP.risky_rate){
     const H = person === 'h', K = SP.kids;
     let sp = H ? SP.h_start : SP.w_start, si = 0, nv = 0, nb = 0, tv = 0, tb = 0;
     const kv = [0, 0], kb = [0, 0], out = [];
@@ -501,7 +503,7 @@
       if (mo && mo.from <= pa && pa <= mo.to) plan = mo.m * 12;
       const safe = sp + si;
       let gift = 0, gtax = 0;
-      K.birth_ages.forEach((b, i) => {
+      if (kidsOn) K.birth_ages.forEach((b, i) => {
         const ca = a - b; let g = 0;
         if (kidStart <= ca && ca <= K.max_child_age && kb[i] < K.cap - 1e-9) g = Math.min(K.annual, K.cap - kb[i]);
         else if (ca >= K.adult_from && kb[i] < K.total_cap - 1e-9) g = Math.min(K.adult_annual, K.total_cap - kb[i]);
@@ -523,7 +525,7 @@
       const room = Math.max(0, Math.min(360, 1800 - nb)), invN = Math.min(inv, room), invT = inv - invN;
       nv += invN; nb += invN; tv += invT; tb += invT;
       if (sp + si > 0) si += (sp + si) * SP.safe_rate * (1 - TAXR);
-      nv *= 1 + SP.risky_rate; tv *= 1 + SP.risky_rate; kv[0] *= 1 + SP.risky_rate; kv[1] *= 1 + SP.risky_rate;
+      nv *= 1 + rr; tv *= 1 + rr; kv[0] *= 1 + rr; kv[1] *= 1 + rr;
       const o = {age: pa, wife_age: a, year: r.year, event: r.event, defl: f, surplus, invest: inv, sell, safe_p: sp, safe_i: si, nisa_p: nb, nisa_g: nv - nb, tax_p: tb, tax_g: tv - tb,
         total: sp + si + nv + tv, gift, gift_w: giftMine, gift_h: gift + gtax - giftMine, son_p: kb[0], son_g: kv[0] - kb[0], dau_p: kb[1], dau_g: kv[1] - kb[1]};
       o.safe = o.safe_p + o.safe_i; o.nisa = o.nisa_p + o.nisa_g; o.taxable = o.tax_p + o.tax_g; o.kids = o.son_p + o.son_g + o.dau_p + o.dau_g;
@@ -543,16 +545,17 @@
     });
   }
   // ページ上の条件（初期値は試算どおり＝変更なし）。m が 5 のときは積立額を変えない
-  const SIMDEF = {w: {from: 31, to: 35, m: 5}, h: {from: 32, to: 36, m: 5}, ks: 0};
+  const SIMDEF = {w: {from: 31, to: 35, m: 5}, h: {from: 32, to: 36, m: 5}, ks: 0, r: SP.risky_rate};
   let SIMSET = JSON.parse(JSON.stringify(SIMDEF)), SIMCACHE = null;
   function simGet(get){
     return (id) => {
-      if (id !== 'alloc_kids' && id !== 'alloc_kids_h') return get(id);
-      const b = get('alloc_base'), n0 = get('alloc'), n1 = get('alloc_h');
-      if (b.status !== 'ok' || n0.status !== 'ok' || n1.status !== 'ok') return get(id);
+      if (!['alloc', 'alloc_h', 'alloc_kids', 'alloc_kids_h'].includes(id)) return get(id);
+      const b = get('alloc_base');
+      if (b.status !== 'ok') return get(id);
       if (!SIMCACHE) {
         const mo = (p) => { const s = SIMSET[p]; return s.m === 5 ? null : {from: Math.min(s.from, s.to), to: Math.max(s.from, s.to), m: s.m}; };
-        SIMCACHE = {alloc_kids: toRows(simulate(b.data, SP, 'w', mo('w'), SIMSET.ks), n0.data), alloc_kids_h: toRows(simulate(b.data, SP, 'h', mo('h'), SIMSET.ks), n1.data)};
+        const r = SIMSET.r, w0 = toRows(simulate(b.data, SP, 'w', null, 0, false, r)), h0 = toRows(simulate(b.data, SP, 'h', null, 0, false, r));
+        SIMCACHE = {alloc: w0, alloc_h: h0, alloc_kids: toRows(simulate(b.data, SP, 'w', mo('w'), SIMSET.ks, true, r), w0), alloc_kids_h: toRows(simulate(b.data, SP, 'h', mo('h'), SIMSET.ks, true, r), h0)};
       }
       return {status: 'ok', data: SIMCACHE[id]};
     };
