@@ -5,12 +5,14 @@ A=json.load(open('assumptions.json',encoding='utf-8'))
 P=A['alloc']
 TAX=0.20315
 
-def run(sc='hyojun', kids=None, person='w', monthly_override=None, kid_start=None, to_age=None, own_to=None):
+def run(sc='hyojun', kids=None, person='w', monthly_override=None, kid_start=None, to_age=None, own_to=None, after_mode=None, rr=None):
     """to_age は妻の年齢で何歳末まで計算するか（省略時は alloc.to_age＝65）、own_to は本人の年齢の上限（夫を100歳で止めるときなど）。
     person='w' は妻、'h' は夫（年齢は夫の年齢＝妻＋1歳で出力。積立は夫の年齢で40歳から増額、夫の定年の年（65歳）まで）。"""
     H=(person=='h')
     K=P.get('kids',{}); kids=K.get('on',False) if kids is None else kids
-    kv=[0.0,0.0]; kb=[0.0,0.0]
+    kv=[0.0,0.0]; kb=[0.0,0.0]; xv=[0.0,0.0]; xb=[0.0,0.0]  # x＝子どもの課税口座（非課税枠の贈与）
+    am=K.get('after_mode',0) if after_mode is None else after_mode
+    RR=P['risky_rate'] if rr is None else rr
     R=json.load(open(f'output/rows_{sc}.json',encoding='utf-8'))
     s_p=float(A['base']['h_start_assets'] if H else A['base']['start_assets']); s_i=0.0
     n_v=n_b=t_v=t_b=0.0
@@ -43,6 +45,14 @@ def run(sc='hyojun', kids=None, person='w', monthly_override=None, kid_start=Non
                 if g>0:
                     kv[i]+=g; kb[i]+=g; gift_tot+=g
                     gtax+=max(0.0,g-K.get('gift_free',110))*K.get('gift_tax_rate',0.1)
+                # NISAへの贈与がない年に、非課税枠（年110万円）を課税口座へ贈与
+                x=0.0
+                if g<=0 and ca>=max(ks_,0):
+                    full=kb[i]>=K['total_cap']-1e-9
+                    if (am>=1 and full) or (am>=2 and ca<K.get('adult_from',18)): x=K.get('after_annual',110)
+                if x>0:
+                    xv[i]+=x; xb[i]+=x; gift_tot+=x
+                    gtax+=max(0.0,x-K.get('gift_free',110))*K.get('gift_tax_rate',0.1)
             gift_w=(gift_tot+gtax)*((1-r['share']) if H else r['share'])
         cash=safe+surplus-gift_w
         inv=min(plan,max(0.0,cash))
@@ -74,11 +84,11 @@ def run(sc='hyojun', kids=None, person='w', monthly_override=None, kid_start=Non
         n_v+=inv_n; n_b+=inv_n; t_v+=inv_t; t_b+=inv_t
         # 1年間の運用
         if s_p+s_i>0: s_i+=(s_p+s_i)*P['safe_rate']*(1-TAX)
-        n_v*=1+P['risky_rate']; t_v*=1+P['risky_rate']
-        kv=[v*(1+P['risky_rate']) for v in kv]
+        n_v*=1+RR; t_v*=1+RR
+        kv=[v*(1+RR) for v in kv]; xv=[v*(1+RR) for v in xv]
         out.append(dict(age=pa,wife_age=a,year=r['year'],event=r['event'],defl=f,surplus=surplus,invest=inv,invest_nisa=inv_n,invest_tax=inv_t,sell=sell_t+sell_n,tax_on_sale=tax_paid,
             safe_p=s_p,safe_i=s_i,nisa_p=n_b,nisa_g=n_v-n_b,tax_p=t_b,tax_g=t_v-t_b,total=s_p+s_i+n_v+t_v,gift=gift_tot,gift_tax=gtax,gift_w=gift_w,gift_h=gift_tot+gtax-gift_w,share=r['share'],
-            son_p=kb[0],son_g=kv[0]-kb[0],dau_p=kb[1],dau_g=kv[1]-kb[1]))
+            son_p=kb[0],son_g=kv[0]-kb[0],dau_p=kb[1],dau_g=kv[1]-kb[1],son_xp=xb[0],son_xg=xv[0]-xb[0],dau_xp=xb[1],dau_xg=xv[1]-xb[1]))
     return out
 
 if __name__=='__main__':

@@ -124,14 +124,14 @@ AR0=alloc.run('hyojun',kids=False); ARK=alloc.run('hyojun',kids=True,to_age=T100
 HR0=alloc.run('hyojun',kids=False,person='h'); HRK=alloc.run('hyojun',kids=True,person='h',to_age=T100,own_to=T100)
 # 「こどもNISAあり」との差を100歳まで出すための、こどもNISAなしの100歳までの計算
 AR0L=alloc.run('hyojun',kids=False,to_age=T100,own_to=T100); HR0L=alloc.run('hyojun',kids=False,person='h',to_age=T100,own_to=T100)
-ks=['surplus','invest','sell','safe_p','safe_i','nisa_p','nisa_g','tax_p','tax_g','total','safe','nisa','taxable','gift','gift_w','gift_h','son_p','son_g','dau_p','dau_g','kids','total_nokids','diff']
+ks=['surplus','invest','sell','safe_p','safe_i','nisa_p','nisa_g','tax_p','tax_g','total','safe','nisa','taxable','gift','gift_w','gift_h','son_p','son_g','dau_p','dau_g','son_xp','son_xg','dau_xp','dau_xg','kids','total_nokids','diff']
 for fname,AR,BASE in (('alloc',AR0,AR0),('alloc_kids',ARK,AR0L),('alloc_h',HR0,HR0),('alloc_kids_h',HRK,HR0L)):
     with open(f'data/{fname}.csv','w',newline='',encoding='utf-8') as fp:
         w=csv.writer(fp)
         w.writerow(['age','year','risky_pct']+[f'{k}_{m}' for k in ks for m in ('real','nom')]+['event'])
         for o,o0 in zip(AR,BASE):
             o['safe']=o['safe_p']+o['safe_i']; o['nisa']=o['nisa_p']+o['nisa_g']; o['taxable']=o['tax_p']+o['tax_g']
-            o['kids']=o['son_p']+o['son_g']+o['dau_p']+o['dau_g']; o['total_nokids']=o0['total']; o['diff']=o['total']-o0['total']
+            o['kids']=o['son_p']+o['son_g']+o['dau_p']+o['dau_g']+o['son_xp']+o['son_xg']+o['dau_xp']+o['dau_xg']; o['total_nokids']=o0['total']; o['diff']=o['total']-o0['total']
             w.writerow([o['age'],o['year'],round(100*(o['nisa']+o['taxable'])/o['total']) if o['total']>0 else '']+sum(([round(o[k]/o['defl']),round(o[k])] for k in ks),[])+[o['event']])
 # alloc_base（ページ上で条件を変えて再計算するための入力）
 RB=json.load(open('output/rows_hyojun.json',encoding='utf-8'))
