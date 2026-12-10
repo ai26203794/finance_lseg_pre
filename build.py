@@ -130,4 +130,11 @@ for fname,AR,BASE in (('alloc',AR0,AR0),('alloc_kids',ARK,AR0),('alloc_h',HR0,HR
             o['safe']=o['safe_p']+o['safe_i']; o['nisa']=o['nisa_p']+o['nisa_g']; o['taxable']=o['tax_p']+o['tax_g']
             o['kids']=o['son_p']+o['son_g']+o['dau_p']+o['dau_g']; o['total_nokids']=o0['total']; o['diff']=o['total']-o0['total']
             w.writerow([o['age'],o['year'],round(100*(o['nisa']+o['taxable'])/o['total']) if o['total']>0 else '']+sum(([round(o[k]/o['defl']),round(o[k])] for k in ks),[])+[o['event']])
+# alloc_base（ページ上で条件を変えて再計算するための入力）
+RB=json.load(open('output/rows_hyojun.json',encoding='utf-8'))
+with open('data/alloc_base.csv','w',newline='',encoding='utf-8') as fp:
+    w=csv.writer(fp); w.writerow(['wife_age','year','defl','w_surplus','h_surplus','share','event'])
+    for r in RB:
+        if r['age']>A['alloc']['to_age']: break
+        w.writerow([r['age'],r['year'],round(r['defl'],6),round(r['surplus'],4),round(r['h_surplus'],4),round(r['share'],6),r['event']])
 print('data/ にCSVを出力しました')

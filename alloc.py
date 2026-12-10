@@ -5,7 +5,7 @@ A=json.load(open('assumptions.json',encoding='utf-8'))
 P=A['alloc']
 TAX=0.20315
 
-def run(sc='hyojun', kids=None, person='w'):
+def run(sc='hyojun', kids=None, person='w', monthly_override=None, kid_start=None):
     """person='w' は妻、'h' は夫（年齢は夫の年齢＝妻＋1歳で出力。積立は夫の年齢で40歳から増額、夫の定年の年（65歳）まで）。"""
     H=(person=='h')
     K=P.get('kids',{}); kids=K.get('on',False) if kids is None else kids
@@ -21,6 +21,10 @@ def run(sc='hyojun', kids=None, person='w'):
         pa=a+1 if H else a
         plan=(P['monthly_before']*12 if pa<P['switch_age'] else P['monthly_after']*12)
         if H and pa>P.get('h_retire_age',65): plan=0.0
+        mo=monthly_override if monthly_override is not None else P.get('monthly_override')
+        if mo:
+            for lo_,hi_,mm in mo:
+                if lo_<=pa<=hi_: plan=mm*12
         safe=s_p+s_i
         # こどもNISAへの贈与（妻の負担分＝世帯の手取り比率で按分）
         gift_tot=0.0; gift_w=0.0; gtax=0.0
@@ -28,7 +32,8 @@ def run(sc='hyojun', kids=None, person='w'):
             for i,b in enumerate(K['birth_ages']):
                 ca=a-b
                 g=0.0
-                if 0<=ca<=K['max_child_age'] and kb[i]<K['cap']-1e-9:
+                ks_=kid_start if kid_start is not None else K.get('start_child_age',0)
+                if ks_<=ca<=K['max_child_age'] and kb[i]<K['cap']-1e-9:
                     g=min(K['annual'],K['cap']-kb[i])
                 elif ca>=K.get('adult_from',99) and kb[i]<K.get('total_cap',0)-1e-9:
                     g=min(K['adult_annual'],K['total_cap']-kb[i])
