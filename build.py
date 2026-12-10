@@ -120,12 +120,13 @@ with open('data/houses.csv','w',newline='',encoding='utf-8') as fp:
 # alloc（資産配分・妻・定年前）：こどもNISAなし（alloc.csv）とあり（alloc_kids.csv）
 import alloc
 AR0=alloc.run('hyojun',kids=False); ARK=alloc.run('hyojun',kids=True)
+HR0=alloc.run('hyojun',kids=False,person='h'); HRK=alloc.run('hyojun',kids=True,person='h')
 ks=['surplus','invest','sell','safe_p','safe_i','nisa_p','nisa_g','tax_p','tax_g','total','safe','nisa','taxable','gift','gift_w','gift_h','son_p','son_g','dau_p','dau_g','kids','total_nokids','diff']
-for fname,AR in (('alloc',AR0),('alloc_kids',ARK)):
+for fname,AR,BASE in (('alloc',AR0,AR0),('alloc_kids',ARK,AR0),('alloc_h',HR0,HR0),('alloc_kids_h',HRK,HR0)):
     with open(f'data/{fname}.csv','w',newline='',encoding='utf-8') as fp:
         w=csv.writer(fp)
         w.writerow(['age','year','risky_pct']+[f'{k}_{m}' for k in ks for m in ('real','nom')]+['event'])
-        for o,o0 in zip(AR,AR0):
+        for o,o0 in zip(AR,BASE):
             o['safe']=o['safe_p']+o['safe_i']; o['nisa']=o['nisa_p']+o['nisa_g']; o['taxable']=o['tax_p']+o['tax_g']
             o['kids']=o['son_p']+o['son_g']+o['dau_p']+o['dau_g']; o['total_nokids']=o0['total']; o['diff']=o['total']-o0['total']
             w.writerow([o['age'],o['year'],round(100*(o['nisa']+o['taxable'])/o['total']) if o['total']>0 else '']+sum(([round(o[k]/o['defl']),round(o[k])] for k in ks),[])+[o['event']])

@@ -132,7 +132,7 @@
       .on('mousemove', (ev, d) => showTip(el, tip, cx(d),
         [{text: `${who}${d.age}歳末（${d.year}年）・${modeOf() === 'nom' ? '名目' : '実質'} 合計 ${fmt(d.sum)}万円`}]
           .concat(LIST.map((e) => ({text: `${e.label} ${fmt(d[e.k])}万円`})))
-          .concat(LIST === AL ? [{text: `この年の収支 ${fmt(d.surplus)}万円・危険資産への積立 ${fmt(d.invest)}万円` + (d.gift_w > 0 ? `・こどもNISAへの贈与 ${fmt(d.gift_w)}万円` : '') + (d.sell > 0 ? `・危険資産の売却 ${fmt(d.sell)}万円` : ''), ev: true}]
+          .concat(LIST === AL ? [{text: `この年の収支 ${fmt(d.surplus)}万円・危険資産への積立 ${fmt(d.invest)}万円` + (d.gift_w > 0 ? `・子どもへの贈与 ${fmt(d.gift_w)}万円` : '') + (d.sell > 0 ? `・危険資産の売却 ${fmt(d.sell)}万円` : ''), ev: true}]
             : [{text: `この年の贈与 妻 ${fmt(d.gift_w)}万円・夫 ${fmt(d.gift_h)}万円`, ev: true}])
           .concat(d.event ? [{text: d.event, ev: true}] : [])))
       .on('mouseleave', () => { tip.hidden = true; });
@@ -170,7 +170,7 @@
       if (!r) { sp.textContent = '—'; el.appendChild(sp); return; }
       const v = metric === 'risky_pct' ? +r.risky_pct : +r[metric + '_' + modeOf()];
       sp.setAttribute('data-field', metric === 'risky_pct' ? 'risky_pct' : metric + '_' + modeOf()); sp.textContent = fmt(v); el.appendChild(sp); },
-    achart: (el, get, C) => { const s = get(el.getAttribute('data-source') || 'alloc'); if (s.status !== 'ok') return notReady(el, s); allocChart(el, s.data, C); },
+    achart: (el, get, C) => { const s = get(el.getAttribute('data-source') || 'alloc'); if (s.status !== 'ok') return notReady(el, s); allocChart(el, s.data, C, AL, (el.getAttribute('data-who') || '妻') + 'の資産の内訳のグラフ', el.getAttribute('data-who') || '妻'); },
     kchart: (el, get, C) => { const s = get(el.getAttribute('data-source') || 'alloc_kids'); if (s.status !== 'ok') return notReady(el, s); allocChart(el, s.data.filter((d) => +d.age >= 29), C, KD, '子どものこどもNISA資産の内訳のグラフ', '妻'); },
     talloc: (el, get) => { const s = get(el.getAttribute('data-source') || 'alloc'); if (s.status !== 'ok') return el.replaceChildren();
       table(el, s.data, [['age', '年齢', ''], ['year', '年', ''], ['surplus', '収支', 'm'], ['invest', '危険資産への積立', 'm'], ['sell', '危険資産の売却', 'm'], ['safe_p', '①安全資産 元本', 'm'], ['safe_i', '④安全資産 利息', 'm'],

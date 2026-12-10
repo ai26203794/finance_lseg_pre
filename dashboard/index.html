@@ -185,10 +185,34 @@
     <div class="lp-chart" data-draw="achart" data-source="alloc" role="img" aria-label="妻の資産を安全資産・NISA・課税口座の元本と運用益に分けた積み上げ棒グラフ"></div>
   </section>
 
+  <section id="alloc-h-cards">
+    <h2>夫の資産</h2>
+    <p class="lp-sub">夫も妻と同じ方針（夫が40歳になるまで毎月5万円、40歳から定年の65歳まで毎月10万円を危険資産に積み立て、残りは安全資産）で、横軸は夫の年齢です（妻より1歳上）。66歳末は妻の65歳末と同じ年で、夫の退職金（2,000万円）は65歳の年に安全資産に入っています。</p>
+    <div class="lp-cards">
+    <div class="lp-card"><span class="lp-card-label">夫の資産合計（66歳末）</span><span><span class="lp-card-value" data-draw="acard" data-source="alloc_h" data-age="66" data-metric="total">—</span><span class="lp-unit">万円</span></span></div>
+    <div class="lp-card"><span class="lp-card-label">うち安全資産</span><span><span class="lp-card-value" data-draw="acard" data-source="alloc_h" data-age="66" data-metric="safe">—</span><span class="lp-unit">万円</span></span></div>
+    <div class="lp-card"><span class="lp-card-label">うち危険資産・NISA</span><span><span class="lp-card-value" data-draw="acard" data-source="alloc_h" data-age="66" data-metric="nisa">—</span><span class="lp-unit">万円</span></span></div>
+    <div class="lp-card"><span class="lp-card-label">うち危険資産・課税口座</span><span><span class="lp-card-value" data-draw="acard" data-source="alloc_h" data-age="66" data-metric="taxable">—</span><span class="lp-unit">万円</span></span></div>
+    <div class="lp-card"><span class="lp-card-label">危険資産の割合</span><span><span class="lp-card-value" data-draw="acard" data-source="alloc_h" data-age="66" data-metric="risky_pct">—</span><span class="lp-unit">%</span></span></div>
+    </div>
+  </section>
+
+  <section id="alloc-h-chart">
+    <h2>夫の資産の内訳（26〜66歳の年末残高）</h2>
+    <div class="lp-legend lp-legend-group"><b>安全資産</b><span><i class="lp-sw bar" data-alegend="safe_p"></i>①元本</span><span><i class="lp-sw bar" data-alegend="safe_i"></i>④利息（税引後）</span></div>
+    <div class="lp-legend lp-legend-group"><b>危険資産・NISA</b><span><i class="lp-sw bar" data-alegend="nisa_p"></i>②元本（非課税）</span><span><i class="lp-sw bar" data-alegend="nisa_g"></i>⑤運用益（非課税）</span></div>
+    <div class="lp-legend lp-legend-group"><b>危険資産・課税</b><span><i class="lp-sw bar" data-alegend="tax_p"></i>③元本（課税口座）</span><span><i class="lp-sw bar" data-alegend="tax_g"></i>⑥運用益（課税口座・税引前）</span></div>
+    <div class="lp-chart" data-draw="achart" data-source="alloc_h" data-who="夫" role="img" aria-label="夫の資産を安全資産・NISA・課税口座の元本と運用益に分けた積み上げ棒グラフ"></div>
+  </section>
+
   <section id="alloc-detail">
     <details>
-      <summary>年ごとの明細を見る</summary>
+      <summary>妻の年ごとの明細を見る</summary>
       <div class="lp-tablewrap"><table data-draw="talloc" data-source="alloc" data-row-key="age"></table></div>
+    </details>
+    <details>
+      <summary>夫の年ごとの明細を見る</summary>
+      <div class="lp-tablewrap"><table data-draw="talloc" data-source="alloc_h" data-row-key="age"></table></div>
     </details>
   </section>
   </div>
@@ -216,6 +240,27 @@
     <div class="lp-chart" data-draw="achart" data-source="alloc_kids" role="img" aria-label="こどもNISAありの場合の妻の資産の内訳の積み上げ棒グラフ"></div>
   </section>
 
+  <section id="kids-h-cards">
+    <h2>夫の資産（こどもNISAあり）</h2>
+    <p class="lp-sub">夫も妻と同じ方針（夫が40歳になるまで毎月5万円、40歳から定年の65歳まで毎月10万円を危険資産に積み立て、残りは安全資産）で、横軸は夫の年齢です（妻より1歳上）。66歳末は妻の65歳末と同じ年で、夫の退職金（2,000万円）は65歳の年に安全資産に入っています。子どもへの贈与の夫負担分（贈与税を含む）は安全資産から出しています。</p>
+    <div class="lp-cards">
+    <div class="lp-card"><span class="lp-card-label">夫の資産合計（66歳末）</span><span><span class="lp-card-value" data-draw="acard" data-source="alloc_kids_h" data-age="66" data-metric="total">—</span><span class="lp-unit">万円</span></span></div>
+    <div class="lp-card"><span class="lp-card-label">こどもNISAなしとの差（夫・66歳末）</span><span><span class="lp-card-value" data-draw="acard" data-source="alloc_kids_h" data-age="66" data-metric="diff">—</span><span class="lp-unit">万円</span></span></div>
+    <div class="lp-card"><span class="lp-card-label">うち安全資産</span><span><span class="lp-card-value" data-draw="acard" data-source="alloc_kids_h" data-age="66" data-metric="safe">—</span><span class="lp-unit">万円</span></span></div>
+    <div class="lp-card"><span class="lp-card-label">うち危険資産・NISA</span><span><span class="lp-card-value" data-draw="acard" data-source="alloc_kids_h" data-age="66" data-metric="nisa">—</span><span class="lp-unit">万円</span></span></div>
+    <div class="lp-card"><span class="lp-card-label">うち危険資産・課税口座</span><span><span class="lp-card-value" data-draw="acard" data-source="alloc_kids_h" data-age="66" data-metric="taxable">—</span><span class="lp-unit">万円</span></span></div>
+    <div class="lp-card"><span class="lp-card-label">危険資産の割合</span><span><span class="lp-card-value" data-draw="acard" data-source="alloc_kids_h" data-age="66" data-metric="risky_pct">—</span><span class="lp-unit">%</span></span></div>
+    </div>
+  </section>
+
+  <section id="kids-h-chart">
+    <h2>夫の資産の内訳（26〜66歳の年末残高）</h2>
+    <div class="lp-legend lp-legend-group"><b>安全資産</b><span><i class="lp-sw bar" data-alegend="safe_p"></i>①元本</span><span><i class="lp-sw bar" data-alegend="safe_i"></i>④利息（税引後）</span></div>
+    <div class="lp-legend lp-legend-group"><b>危険資産・NISA</b><span><i class="lp-sw bar" data-alegend="nisa_p"></i>②元本（非課税）</span><span><i class="lp-sw bar" data-alegend="nisa_g"></i>⑤運用益（非課税）</span></div>
+    <div class="lp-legend lp-legend-group"><b>危険資産・課税</b><span><i class="lp-sw bar" data-alegend="tax_p"></i>③元本（課税口座）</span><span><i class="lp-sw bar" data-alegend="tax_g"></i>⑥運用益（課税口座・税引前）</span></div>
+    <div class="lp-chart" data-draw="achart" data-source="alloc_kids_h" data-who="夫" role="img" aria-label="夫の資産を安全資産・NISA・課税口座の元本と運用益に分けた積み上げ棒グラフ"></div>
+  </section>
+
   <section id="kids-chart">
     <h2>子どもの資産（こどもNISA→成人のNISA）</h2>
     <p class="lp-sub">横軸は妻の年齢です。長男は妻29歳、長女は妻32歳で生まれ、長男は妻47〜56歳、長女は妻50〜59歳の間が成人のつみたて投資枠への贈与期間です。教育費の山（妻44〜55歳）と重なります。</p>
@@ -232,6 +277,10 @@
     <details>
       <summary>妻の資産の明細を見る（こどもNISAあり）</summary>
       <div class="lp-tablewrap"><table data-draw="talloc" data-source="alloc_kids" data-row-key="age"></table></div>
+    </details>
+    <details>
+      <summary>夫の資産の明細を見る（こどもNISAあり）</summary>
+      <div class="lp-tablewrap"><table data-draw="talloc" data-source="alloc_kids_h" data-row-key="age"></table></div>
     </details>
   </section>
   </div>
@@ -373,7 +422,7 @@
       .on('mousemove', (ev, d) => showTip(el, tip, cx(d),
         [{text: `${who}${d.age}歳末（${d.year}年）・${modeOf() === 'nom' ? '名目' : '実質'} 合計 ${fmt(d.sum)}万円`}]
           .concat(LIST.map((e) => ({text: `${e.label} ${fmt(d[e.k])}万円`})))
-          .concat(LIST === AL ? [{text: `この年の収支 ${fmt(d.surplus)}万円・危険資産への積立 ${fmt(d.invest)}万円` + (d.gift_w > 0 ? `・こどもNISAへの贈与 ${fmt(d.gift_w)}万円` : '') + (d.sell > 0 ? `・危険資産の売却 ${fmt(d.sell)}万円` : ''), ev: true}]
+          .concat(LIST === AL ? [{text: `この年の収支 ${fmt(d.surplus)}万円・危険資産への積立 ${fmt(d.invest)}万円` + (d.gift_w > 0 ? `・子どもへの贈与 ${fmt(d.gift_w)}万円` : '') + (d.sell > 0 ? `・危険資産の売却 ${fmt(d.sell)}万円` : ''), ev: true}]
             : [{text: `この年の贈与 妻 ${fmt(d.gift_w)}万円・夫 ${fmt(d.gift_h)}万円`, ev: true}])
           .concat(d.event ? [{text: d.event, ev: true}] : [])))
       .on('mouseleave', () => { tip.hidden = true; });
@@ -411,7 +460,7 @@
       if (!r) { sp.textContent = '—'; el.appendChild(sp); return; }
       const v = metric === 'risky_pct' ? +r.risky_pct : +r[metric + '_' + modeOf()];
       sp.setAttribute('data-field', metric === 'risky_pct' ? 'risky_pct' : metric + '_' + modeOf()); sp.textContent = fmt(v); el.appendChild(sp); },
-    achart: (el, get, C) => { const s = get(el.getAttribute('data-source') || 'alloc'); if (s.status !== 'ok') return notReady(el, s); allocChart(el, s.data, C); },
+    achart: (el, get, C) => { const s = get(el.getAttribute('data-source') || 'alloc'); if (s.status !== 'ok') return notReady(el, s); allocChart(el, s.data, C, AL, (el.getAttribute('data-who') || '妻') + 'の資産の内訳のグラフ', el.getAttribute('data-who') || '妻'); },
     kchart: (el, get, C) => { const s = get(el.getAttribute('data-source') || 'alloc_kids'); if (s.status !== 'ok') return notReady(el, s); allocChart(el, s.data.filter((d) => +d.age >= 29), C, KD, '子どものこどもNISA資産の内訳のグラフ', '妻'); },
     talloc: (el, get) => { const s = get(el.getAttribute('data-source') || 'alloc'); if (s.status !== 'ok') return el.replaceChildren();
       table(el, s.data, [['age', '年齢', ''], ['year', '年', ''], ['surplus', '収支', 'm'], ['invest', '危険資産への積立', 'm'], ['sell', '危険資産の売却', 'm'], ['safe_p', '①安全資産 元本', 'm'], ['safe_i', '④安全資産 利息', 'm'],

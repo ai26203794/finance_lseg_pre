@@ -5,18 +5,22 @@ A=json.load(open('assumptions.json',encoding='utf-8'))
 P=A['alloc']
 TAX=0.20315
 
-def run(sc='hyojun', kids=None):
+def run(sc='hyojun', kids=None, person='w'):
+    """person='w' は妻、'h' は夫（年齢は夫の年齢＝妻＋1歳で出力。積立は夫の年齢で40歳から増額、夫の定年の年（65歳）まで）。"""
+    H=(person=='h')
     K=P.get('kids',{}); kids=K.get('on',False) if kids is None else kids
     kv=[0.0,0.0]; kb=[0.0,0.0]
     R=json.load(open(f'output/rows_{sc}.json',encoding='utf-8'))
-    s_p=float(A['base']['start_assets']) if 'start_assets' in A['base'] else 300.0; s_i=0.0
+    s_p=float(A['base']['h_start_assets'] if H else A['base']['start_assets']); s_i=0.0
     n_v=n_b=t_v=t_b=0.0
     out=[]
     for r in R:
         a=r['age']
         if a>P['to_age']: break
-        f=r['defl']; surplus=r['surplus']
-        plan=(P['monthly_before']*12 if a<P['switch_age'] else P['monthly_after']*12)*f if P.get('monthly_real') else (P['monthly_before']*12 if a<P['switch_age'] else P['monthly_after']*12)
+        f=r['defl']; surplus=r['h_surplus'] if H else r['surplus']
+        pa=a+1 if H else a
+        plan=(P['monthly_before']*12 if pa<P['switch_age'] else P['monthly_after']*12)
+        if H and pa>P.get('h_retire_age',65): plan=0.0
         safe=s_p+s_i
         # こどもNISAへの贈与（妻の負担分＝世帯の手取り比率で按分）
         gift_tot=0.0; gift_w=0.0; gtax=0.0
@@ -31,7 +35,7 @@ def run(sc='hyojun', kids=None):
                 if g>0:
                     kv[i]+=g; kb[i]+=g; gift_tot+=g
                     gtax+=max(0.0,g-K.get('gift_free',110))*K.get('gift_tax_rate',0.1)
-            gift_w=(gift_tot+gtax)*r['share']
+            gift_w=(gift_tot+gtax)*((1-r['share']) if H else r['share'])
         cash=safe+surplus-gift_w
         inv=min(plan,max(0.0,cash))
         new_safe=cash-inv
@@ -64,7 +68,7 @@ def run(sc='hyojun', kids=None):
         if s_p+s_i>0: s_i+=(s_p+s_i)*P['safe_rate']*(1-TAX)
         n_v*=1+P['risky_rate']; t_v*=1+P['risky_rate']
         kv=[v*(1+P['risky_rate']) for v in kv]
-        out.append(dict(age=a,year=r['year'],event=r['event'],defl=f,surplus=surplus,invest=inv,invest_nisa=inv_n,invest_tax=inv_t,sell=sell_t+sell_n,tax_on_sale=tax_paid,
+        out.append(dict(age=pa,wife_age=a,year=r['year'],event=r['event'],defl=f,surplus=surplus,invest=inv,invest_nisa=inv_n,invest_tax=inv_t,sell=sell_t+sell_n,tax_on_sale=tax_paid,
             safe_p=s_p,safe_i=s_i,nisa_p=n_b,nisa_g=n_v-n_b,tax_p=t_b,tax_g=t_v-t_b,total=s_p+s_i+n_v+t_v,gift=gift_tot,gift_tax=gtax,gift_w=gift_w,gift_h=gift_tot+gtax-gift_w,share=r['share'],
             son_p=kb[0],son_g=kv[0]-kb[0],dau_p=kb[1],dau_g=kv[1]-kb[1]))
     return out
