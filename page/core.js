@@ -197,7 +197,7 @@
   }
   // 資産配分の再計算（alloc.py と同じ計算をページ上で行う）。条件を変えると「こどもNISAあり」タブのグラフが変わる
   const TAXR = 0.20315;
-  function simulate(base, SP, person, mo, kidStart, kidsOn = true, rr = SP.risky_rate, wifeTo = SP.to_age, ownTo = 999, am = SP.kids.after_mode){
+  function simulate(base, SP, person, mo, kidStart, kidsOn = true, rr = SP.risky_rate, wifeTo = SP.to_age, ownTo = 999, am = SP.kids.after_mode, cm = 0){
     const H = person === 'h', K = SP.kids;
     let sp = H ? SP.h_start : SP.w_start, si = 0, nv = 0, nb = 0, tv = 0, tb = 0;
     const kv = [0, 0], kb = [0, 0], xv = [0, 0], xb = [0, 0], out = [];  // x＝子どもの課税口座（非課税枠の贈与）
@@ -235,9 +235,24 @@
       if (ns <= 0) { sp = Math.min(ns, 0); si = 0; }
       const room = Math.max(0, Math.min(360, 1800 - nb)), invN = Math.min(inv, room), invT = inv - invN;
       nv += invN; nb += invN; tv += invT; tb += invT;
+      let invAll = inv;
+      // 定年前後からの現金ルール：現金を本人の生活費のcmか月分に保つ（超えた分は投資、足りない分は危険資産を売る）
+      if (cm && pa >= SP.cash_from) {
+        const target = (H ? +r.h_cost : +r.w_cost) * cm / 12, cur = sp + si;
+        if (cur > target + 1e-9) {
+          const ex = cur - target, k = cur > 0 ? target / cur : 0; sp *= k; si *= k;
+          const room2 = Math.max(0, Math.min(360 - invN, 1800 - nb)), en = Math.min(ex, room2), et = ex - en;
+          nv += en; nb += en; tv += et; tb += et; invAll += ex;
+        } else if (cur < target - 1e-9 && tv + nv > 0) {
+          let need = target - cur, got = 0;
+          if (tv > 0) { const gr = Math.max((tv - tb) / tv, 0); const gross = Math.min(tv, need / (1 - TAXR * gr)); const tax = gross * gr * TAXR; tb -= tb * gross / tv; tv -= gross; need -= gross - tax; got += gross - tax; sell += gross; }
+          if (nv > 0 && need > 1e-9) { const gross = Math.min(nv, need); nb -= nb * gross / nv; nv -= gross; need -= gross; got += gross; sell += gross; }
+          if (cur <= 0) { sp = cur + got; si = 0; } else sp += got;
+        }
+      }
       if (sp + si > 0) si += (sp + si) * SP.safe_rate * (1 - TAXR);
       nv *= 1 + rr; tv *= 1 + rr; kv[0] *= 1 + rr; kv[1] *= 1 + rr; xv[0] *= 1 + rr; xv[1] *= 1 + rr;
-      const o = {age: pa, wife_age: a, year: r.year, event: r.event, defl: f, surplus, invest: inv, sell, safe_p: sp, safe_i: si, nisa_p: nb, nisa_g: nv - nb, tax_p: tb, tax_g: tv - tb,
+      const o = {age: pa, wife_age: a, year: r.year, event: r.event, defl: f, surplus, invest: invAll, sell, safe_p: sp, safe_i: si, nisa_p: nb, nisa_g: nv - nb, tax_p: tb, tax_g: tv - tb,
         total: sp + si + nv + tv, gift, gift_w: giftMine, gift_h: gift + gtax - giftMine, son_p: kb[0], son_g: kv[0] - kb[0], dau_p: kb[1], dau_g: kv[1] - kb[1], son_xp: xb[0], son_xg: xv[0] - xb[0], dau_xp: xb[1], dau_xg: xv[1] - xb[1]};
       o.safe = o.safe_p + o.safe_i; o.nisa = o.nisa_p + o.nisa_g; o.taxable = o.tax_p + o.tax_g; o.kids = o.son_p + o.son_g + o.dau_p + o.dau_g + o.son_xp + o.son_xg + o.dau_xp + o.dau_xg;
       out.push(o);
@@ -256,7 +271,7 @@
     });
   }
   // ページ上の条件（初期値は試算どおり＝変更なし）。m が 5 のときは積立額を変えない
-  const SIMDEF = {w: {from: 31, to: 35, m: 5}, h: {from: 32, to: 36, m: 5}, ks: 0, r: SP.risky_rate, ga: SP.kids.after_mode};
+  const SIMDEF = {w: {from: SP.kd.w[0], to: SP.kd.w[1], m: SP.kd.w[2]}, h: {from: SP.kd.h[0], to: SP.kd.h[1], m: SP.kd.h[2]}, ks: SP.kd.start, r: SP.risky_rate, ga: SP.kids.after_mode, cm: SP.cash_months};
   let SIMSET = JSON.parse(JSON.stringify(SIMDEF)), SIMCACHE = null;
   function simGet(get){
     return (id) => {
@@ -268,8 +283,8 @@
         const r = SIMSET.r, T = SP.kids_to_age;
         // 「資産配分」タブは妻65歳末まで、「こどもNISAあり」タブは妻・夫とも本人100歳末まで
         const w0 = toRows(simulate(b.data, SP, 'w', null, 0, false, r)), h0 = toRows(simulate(b.data, SP, 'h', null, 0, false, r));
-        const w0L = toRows(simulate(b.data, SP, 'w', null, 0, false, r, T, T)), h0L = toRows(simulate(b.data, SP, 'h', null, 0, false, r, T, T));
-        SIMCACHE = {alloc: w0, alloc_h: h0, alloc_kids: toRows(simulate(b.data, SP, 'w', mo('w'), SIMSET.ks, true, r, T, T, SIMSET.ga), w0L), alloc_kids_h: toRows(simulate(b.data, SP, 'h', mo('h'), SIMSET.ks, true, r, T, T, SIMSET.ga), h0L)};
+        const w0L = toRows(simulate(b.data, SP, 'w', null, 0, false, r, T, T, 0, SIMSET.cm)), h0L = toRows(simulate(b.data, SP, 'h', null, 0, false, r, T, T, 0, SIMSET.cm));
+        SIMCACHE = {alloc: w0, alloc_h: h0, alloc_kids: toRows(simulate(b.data, SP, 'w', mo('w'), SIMSET.ks, true, r, T, T, SIMSET.ga, SIMSET.cm), w0L), alloc_kids_h: toRows(simulate(b.data, SP, 'h', mo('h'), SIMSET.ks, true, r, T, T, SIMSET.ga, SIMSET.cm), h0L)};
       }
       return {status: 'ok', data: SIMCACHE[id]};
     };

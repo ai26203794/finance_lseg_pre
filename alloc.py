@@ -5,7 +5,7 @@ A=json.load(open('assumptions.json',encoding='utf-8'))
 P=A['alloc']
 TAX=0.20315
 
-def run(sc='hyojun', kids=None, person='w', monthly_override=None, kid_start=None, to_age=None, own_to=None, after_mode=None, rr=None):
+def run(sc='hyojun', kids=None, person='w', monthly_override=None, kid_start=None, to_age=None, own_to=None, after_mode=None, rr=None, cash_months=0, cash_from=None):
     """to_age は妻の年齢で何歳末まで計算するか（省略時は alloc.to_age＝65）、own_to は本人の年齢の上限（夫を100歳で止めるときなど）。
     person='w' は妻、'h' は夫（年齢は夫の年齢＝妻＋1歳で出力。積立は夫の年齢で40歳から増額、夫の定年の年（65歳）まで）。"""
     H=(person=='h')
@@ -82,6 +82,24 @@ def run(sc='hyojun', kids=None, person='w', monthly_override=None, kid_start=Non
         room=max(0.0,min(360.0,1800.0-n_b))
         inv_n=min(inv,room); inv_t=inv-inv_n
         n_v+=inv_n; n_b+=inv_n; t_v+=inv_t; t_b+=inv_t
+        # 定年前後からの現金ルール：現金を本人の生活費のcash_monthsか月分に保つ
+        cf=P.get('cash_rule',{}).get('from_age',60) if cash_from is None else cash_from
+        if cash_months and pa>=cf:
+            target=(r['h_cost'] if H else r['my_cost'])*cash_months/12
+            cur=s_p+s_i
+            if cur>target+1e-9:
+                ex=cur-target; k=target/cur if cur>0 else 0; s_p*=k; s_i*=k
+                room2=max(0.0,min(360.0-inv_n,1800.0-n_b)); en=min(ex,room2); et=ex-en
+                n_v+=en; n_b+=en; t_v+=et; t_b+=et; inv+=ex; inv_n+=en; inv_t+=et
+            elif cur<target-1e-9 and (t_v+n_v)>0:
+                need=target-cur; got=0.0
+                if t_v>0:
+                    gr=max((t_v-t_b)/t_v,0); gross=min(t_v,need/(1-TAX*gr)); tax=gross*gr*TAX
+                    t_b-=t_b*gross/t_v; t_v-=gross; need-=gross-tax; got+=gross-tax; sell_t+=gross; tax_paid+=tax
+                if n_v>0 and need>1e-9:
+                    gross=min(n_v,need); n_b-=n_b*gross/n_v; n_v-=gross; need-=gross; got+=gross; sell_n+=gross
+                if cur<=0: s_p=cur+got; s_i=0.0
+                else: s_p+=got
         # 1年間の運用
         if s_p+s_i>0: s_i+=(s_p+s_i)*P['safe_rate']*(1-TAX)
         n_v*=1+RR; t_v*=1+RR
