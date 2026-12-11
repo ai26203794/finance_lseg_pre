@@ -1,8 +1,8 @@
 <div class="lp" data-read lang="ja">
   <header id="top">
     <h1 class="lp-title">ペルソナ1 ライフプラン試算</h1>
-    <div class="lp-mode"><span>金額の表示</span><select class="dash-select" data-modetoggle aria-label="金額の表示"><option value="real">実質（2026年の物価に換算）</option><option value="nom">名目（その年の金額）</option></select><span class="lp-sep"></span><span>危険資産の期待リターン（名目・年）</span><select class="dash-select" data-sim="r" aria-label="危険資産の期待リターン"><option value="0">0%</option><option value="0.005">0.5%</option><option value="0.01">1%</option><option value="0.015">1.5%</option><option value="0.02">2%</option><option value="0.025">2.5%</option><option value="0.03">3%</option><option value="0.035">3.5%</option><option value="0.04">4%</option><option value="0.045">4.5%</option><option value="0.05">5%（初期値）</option><option value="0.055">5.5%</option><option value="0.06">6%</option><option value="0.065">6.5%</option><option value="0.07">7%</option><option value="0.075">7.5%</option><option value="0.08">8%</option><option value="0.085">8.5%</option><option value="0.09">9%</option><option value="0.095">9.5%</option><option value="0.1">10%</option></select><span>（「資産配分」「こどもNISAあり」タブに反映。「ライフプラン」タブは年4%のまま）</span></div>
-    <nav class="lp-tabs" role="tablist"><button type="button" role="tab" data-tabbtn="plan" aria-selected="true">ライフプラン</button><button type="button" role="tab" data-tabbtn="alloc" aria-selected="false">資産配分（妻）</button><button type="button" role="tab" data-tabbtn="kids" aria-selected="false">こどもNISAあり</button><button type="button" role="tab" data-tabbtn="pf" aria-selected="false">危険資産ポートフォリオ</button></nav>
+    <div class="lp-mode"><span>金額の表示</span><select class="dash-select" data-modetoggle aria-label="金額の表示"><option value="real">実質（2026年の物価に換算）</option><option value="nom">名目（その年の金額）</option></select><span class="lp-sep"></span><span>危険資産の期待リターン（名目・年）</span><select class="dash-select" data-sim="r" aria-label="危険資産の期待リターン"><option value="0">0%</option><option value="0.005">0.5%</option><option value="0.01">1%</option><option value="0.015">1.5%</option><option value="0.02">2%</option><option value="0.025">2.5%</option><option value="0.03">3%</option><option value="0.035">3.5%</option><option value="0.04">4%</option><option value="0.045">4.5%</option><option value="0.05">5%（初期値）</option><option value="0.055">5.5%</option><option value="0.06">6%</option><option value="0.065">6.5%</option><option value="0.07">7%</option><option value="0.075">7.5%</option><option value="0.08">8%</option><option value="0.085">8.5%</option><option value="0.09">9%</option><option value="0.095">9.5%</option><option value="0.1">10%</option></select><span>（「資産配分」「こどもNISAあり」「個別株あり」タブに反映。「ライフプラン」タブは年4%のまま）</span></div>
+    <nav class="lp-tabs" role="tablist"><button type="button" role="tab" data-tabbtn="plan" aria-selected="true">ライフプラン</button><button type="button" role="tab" data-tabbtn="alloc" aria-selected="false">資産配分（妻）</button><button type="button" role="tab" data-tabbtn="kids" aria-selected="false">こどもNISAあり</button><button type="button" role="tab" data-tabbtn="st" aria-selected="false">個別株あり</button><button type="button" role="tab" data-tabbtn="pf" aria-selected="false">危険資産ポートフォリオ</button></nav>
   </header>
 
   <div class="lp-tab" data-tab="plan">
@@ -277,6 +277,61 @@
     <p class="lp-sub">妻・夫は資産合計（安全資産＋危険資産）、長男・長女はNISAと課税口座（非課税枠の贈与）の評価額の合計です。棒の上の%は、家族4人の資産合計のうち子ども2人の分の割合で、親から子への資産の移り変わり（生前贈与と、子どもの資産の運用による成長）を表します。夫は妻より1歳上で、夫が100歳になる年（妻99歳）までの計算です。相続（親が亡くなったときの資産の移転）はこの試算に含めていません。</p>
     <div class="lp-legend"><span><i class="lp-sw bar" data-famlegend="2"></i>妻</span><span><i class="lp-sw bar" data-famlegend="3"></i>夫</span><span><i class="lp-sw bar" data-famlegend="4"></i>長男</span><span><i class="lp-sw bar" data-famlegend="5"></i>長女</span></div>
     <div class="lp-chart" data-draw="family" role="img" aria-label="家族4人の資産を妻の年齢5年おきに横に並べた棒グラフ"></div>
+  </section>
+  </div>
+
+  <div class="lp-tab" data-tab="st" hidden>
+  <section id="st-intro">
+    <p class="lp-lead">「こどもNISAあり」タブと同じ条件で、NISAの積立の一部を個別株（株主優待のある、子どもと楽しめる銘柄）に回した場合です。本人60歳以下で、NISAへの積立が月5万円以上の年に、そのうち月1万円（年12万円）を成長投資枠の個別株に回します。夫婦で年24万円なので、毎年1社ずつ100株を買っていくイメージです。</p>
+    <p class="lp-note">個別株は成長投資枠で買うので、NISAの生涯枠（1,800万円）を投資信託と分け合います。枠が足りない年は買いません。配当は非課税で現金（安全資産）に入り、取り崩すときは個別株を最後に売ります（優待を保つため）。期待リターンは金融資産だけで考え、優待の価値は含めていません。積立額の調整・こどもNISAの開始年齢・60歳からの現金などの条件は「こどもNISAあり」タブと共通です。</p>
+  </section>
+
+  <section id="st-sim">
+    <h2>個別株の利回りを設定する</h2>
+    <p class="lp-sub">配当利回りの初期値1.5%は、子どもと楽しめる優待株8銘柄（サンリオ、タカラトミー、オリエンタルランド、ハピネット、西松屋チェーン、イオンファンタジー、東映アニメーション、富士急行）の配当利回りの単純平均です。株価の値上がり率の初期値2%は、物価上昇（2%）と同じだけ上がる、つまり実質では横ばいとする保守的な仮定です。投資信託の期待リターンはページ上部の設定（初期値5%）を使います。</p>
+    <div class="lp-simrow"><b>配当利回り</b><select class="dash-select" data-sim="sd" aria-label="個別株の配当利回り"><option value="0">0%</option><option value="0.005">0.5%</option><option value="0.01">1%</option><option value="0.015">1.5%（初期値）</option><option value="0.02">2%</option><option value="0.025">2.5%</option><option value="0.03">3%</option><option value="0.035">3.5%</option><option value="0.04">4%</option><option value="0.05">5%</option></select><span>（インカムゲイン・年）</span></div>
+    <div class="lp-simrow"><b>株価の値上がり率</b><select class="dash-select" data-sim="sg" aria-label="個別株の値上がり率"><option value="-0.02">−2%</option><option value="-0.01">−1%</option><option value="0">0%（名目で横ばい）</option><option value="0.01">1%</option><option value="0.02">2%（物価並み・初期値）</option><option value="0.03">3%</option><option value="0.04">4%</option><option value="0.05">5%</option><option value="0.06">6%</option><option value="0.07">7%</option></select><span>（名目・年）</span></div>
+    <div class="lp-simrow"><button type="button" class="lp-btn" data-simreset>初期設定に戻す</button></div>
+  </section>
+
+  <section id="st-cards" class="lp-cards">
+    <div class="lp-card"><span class="lp-card-label">個別株の評価額（夫婦・妻60歳末）</span><span><span class="lp-card-value" data-draw="stsum" data-age="60" data-metric="st">—</span><span class="lp-unit">万円</span></span></div>
+    <div class="lp-card"><span class="lp-card-label">受け取った配当の累計（夫婦・妻65歳末まで）</span><span><span class="lp-card-value" data-draw="stsum" data-age="65" data-metric="st_div_cum">—</span><span class="lp-unit">万円</span></span></div>
+    <div class="lp-card"><span class="lp-card-label">夫婦の資産合計（妻65歳末）</span><span><span class="lp-card-value" data-draw="stsum" data-age="65" data-metric="total">—</span><span class="lp-unit">万円</span></span></div>
+    <div class="lp-card"><span class="lp-card-label">個別株なしとの差（夫婦・妻65歳末）</span><span><span class="lp-card-value" data-draw="stsum" data-age="65" data-metric="diff">—</span><span class="lp-unit">万円</span></span></div>
+    <div class="lp-card"><span class="lp-card-label">個別株なしとの差（夫婦・妻90歳末）</span><span><span class="lp-card-value" data-draw="stsum" data-age="90" data-metric="diff">—</span><span class="lp-unit">万円</span></span></div>
+  </section>
+
+  <section id="st-chart">
+    <h2>個別株の評価額と、個別株なしとの差（夫婦合計）</h2>
+    <p class="lp-sub">棒は夫婦が持つ個別株の評価額、線は「こどもNISAあり」タブ（個別株なし）と比べた夫婦の資産合計の差です。差がマイナスなら、投資信託だけで運用した場合より資産が少なくなります。横軸は妻の年齢です。</p>
+    <div class="lp-legend"><span><i class="lp-sw bar" data-legend="2"></i>個別株の評価額（夫婦）</span><span><i class="lp-sw" data-legend="4"></i>個別株なしとの差（夫婦）</span></div>
+    <div class="lp-chart" data-draw="stchart" role="img" aria-label="夫婦の個別株の評価額と個別株なしとの差のグラフ"></div>
+  </section>
+
+  <section id="st-wife">
+    <h2>妻の資産の内訳（個別株あり・25〜100歳の年末残高）</h2>
+    <div class="lp-legend lp-legend-group"><b>安全資産</b><span><i class="lp-sw bar" data-alegend="safe_p"></i>①元本</span><span><i class="lp-sw bar" data-alegend="safe_i"></i>④利息・配当（税引後）</span></div>
+    <div class="lp-legend lp-legend-group"><b>危険資産・NISA</b><span><i class="lp-sw bar" data-alegend="nisa_p"></i>②投資信託の元本</span><span><i class="lp-sw bar" data-alegend="nisa_g"></i>⑤投資信託の運用益</span><span><i class="lp-sw bar" data-alegend="st_p"></i>⑦個別株の元本</span><span><i class="lp-sw bar" data-alegend="st_g"></i>⑧個別株の値上がり益</span></div>
+    <div class="lp-legend lp-legend-group"><b>危険資産・課税</b><span><i class="lp-sw bar" data-alegend="tax_p"></i>③元本（課税口座）</span><span><i class="lp-sw bar" data-alegend="tax_g"></i>⑥運用益（課税口座・税引前）</span></div>
+    <div class="lp-chart" data-draw="achart" data-source="alloc_st" data-list="st" role="img" aria-label="個別株ありの場合の妻の資産の内訳の積み上げ棒グラフ"></div>
+  </section>
+
+  <section id="st-husband">
+    <h2>夫の資産の内訳（個別株あり・26〜100歳の年末残高）</h2>
+    <p class="lp-sub">横軸は夫の年齢です。凡例は妻と同じです。</p>
+    <div class="lp-chart" data-draw="achart" data-source="alloc_st_h" data-list="st" data-who="夫" role="img" aria-label="個別株ありの場合の夫の資産の内訳の積み上げ棒グラフ"></div>
+  </section>
+
+  <section id="st-detail">
+    <details>
+      <summary>妻の個別株の明細を見る</summary>
+      <div class="lp-tablewrap"><table data-draw="tst" data-source="alloc_st" data-row-key="age"></table></div>
+    </details>
+    <details>
+      <summary>夫の個別株の明細を見る</summary>
+      <div class="lp-tablewrap"><table data-draw="tst" data-source="alloc_st_h" data-row-key="age"></table></div>
+    </details>
   </section>
   </div>
 

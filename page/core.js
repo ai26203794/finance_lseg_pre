@@ -112,10 +112,12 @@
     {k: 'dau_p', label: '長女 元本（贈与額）', c: 5, o: 0.95}, {k: 'dau_g', label: '長女 運用益', c: 5, o: 0.45},
     {k: 'dau_xp', label: '長女 課税口座の元本（非課税枠の贈与）', c: 5, o: 0.3}, {k: 'dau_xg', label: '長女 課税口座の運用益', c: 5, o: 0.15}
   ];
+  // 「個別株あり」タブ：安全資産・NISA・課税口座に個別株（成長投資枠）を加える
+  const ALS = AL.concat([{k: 'st_p', label: '⑦個別株の元本（成長投資枠）', c: 2, o: 0.95}, {k: 'st_g', label: '⑧個別株の値上がり益', c: 2, o: 0.45}]);
   function allocChart(el, rows, C, LIST = AL, label = '妻の資産の内訳のグラフ', who = '妻'){
     el.replaceChildren();
     const sfx = '_' + modeOf();
-    const R = rows.map((d) => { const o = {age: +d.age, year: d.year, event: d.event}; LIST.concat([{k: 'total'}, {k: 'invest'}, {k: 'sell'}, {k: 'surplus'}, {k: 'gift_w'}, {k: 'gift_h'}]).forEach((e) => { o[e.k] = num(d[e.k + sfx]) || 0; }); return o; });
+    const R = rows.map((d) => { const o = {age: +d.age, year: d.year, event: d.event}; LIST.concat([{k: 'total'}, {k: 'invest'}, {k: 'sell'}, {k: 'surplus'}, {k: 'gift_w'}, {k: 'gift_h'}, {k: 'st_buy'}, {k: 'st_div'}]).forEach((e) => { o[e.k] = num(d[e.k + sfx]) || 0; }); return o; });
     const W = el.clientWidth || 600, H = 340, m = {t: 14, r: 12, b: 28, l: 60};
     const x = d3.scaleBand().domain(R.map((d) => d.age)).range([m.l + 16, W - m.r]).padding(0.15);
     R.forEach((d) => { d.sum = d3.sum(LIST, (e) => Math.max(0, d[e.k])); });
@@ -134,7 +136,8 @@
       .on('mousemove', (ev, d) => showTip(el, tip, cx(d),
         [{text: `${who}${d.age}歳末（${d.year}年）・${modeOf() === 'nom' ? '名目' : '実質'} 合計 ${fmt(d.sum)}万円`}]
           .concat(LIST.map((e) => ({text: `${e.label} ${fmt(d[e.k])}万円`})))
-          .concat(LIST === AL ? [{text: `この年の収支 ${fmt(d.surplus)}万円・危険資産への積立 ${fmt(d.invest)}万円` + (d.gift_w > 0 ? `・子どもへの贈与 ${fmt(d.gift_w)}万円` : '') + (d.sell > 0 ? `・危険資産の売却 ${fmt(d.sell)}万円` : ''), ev: true}]
+          .concat(LIST === ALS ? [{text: `個別株の購入 ${fmt(d.st_buy)}万円・受け取った配当 ${fmt(d.st_div)}万円`, ev: true}] : [])
+          .concat(LIST === AL || LIST === ALS ? [{text: `この年の収支 ${fmt(d.surplus)}万円・危険資産への積立 ${fmt(d.invest)}万円` + (d.gift_w > 0 ? `・子どもへの贈与 ${fmt(d.gift_w)}万円` : '') + (d.sell > 0 ? `・危険資産の売却 ${fmt(d.sell)}万円` : ''), ev: true}]
             : [{text: `この年の贈与 妻 ${fmt(d.gift_w)}万円・夫 ${fmt(d.gift_h)}万円`, ev: true}])
           .concat(d.event ? [{text: d.event, ev: true}] : [])))
       .on('mouseleave', () => { tip.hidden = true; });
@@ -197,10 +200,11 @@
   }
   // 資産配分の再計算（alloc.py と同じ計算をページ上で行う）。条件を変えると「こどもNISAあり」タブのグラフが変わる
   const TAXR = 0.20315;
-  function simulate(base, SP, person, mo, kidStart, kidsOn = true, rr = SP.risky_rate, wifeTo = SP.to_age, ownTo = 999, am = SP.kids.after_mode, cm = 0){
+  function simulate(base, SP, person, mo, kidStart, kidsOn = true, rr = SP.risky_rate, wifeTo = SP.to_age, ownTo = 999, am = SP.kids.after_mode, cm = 0, stk = null){
     const H = person === 'h', K = SP.kids;
     let sp = H ? SP.h_start : SP.w_start, si = 0, nv = 0, nb = 0, tv = 0, tb = 0;
-    const kv = [0, 0], kb = [0, 0], xv = [0, 0], xb = [0, 0], out = [];  // x＝子どもの課税口座（非課税枠の贈与）
+    const kv = [0, 0], kb = [0, 0], xv = [0, 0], xb = [0, 0], out = [];
+    let sv = 0, sb = 0, divCum = 0;  // 個別株（stk={div, g} のとき）：成長投資枠で買い、配当は非課税で現金に入る  // x＝子どもの課税口座（非課税枠の贈与）
     base.forEach((r) => {
       const a = +r.wife_age, f = +r.defl, share = +r.share, surplus = H ? +r.h_surplus : +r.w_surplus, pa = H ? a + 1 : a;
       if (a > wifeTo || pa > ownTo) return;
@@ -223,17 +227,21 @@
       const giftMine = (gift + gtax) * (H ? 1 - share : share);
       const cash = safe + surplus - giftMine;
       const inv = Math.min(plan, Math.max(0, cash));
+      const stPlan = (stk && pa <= SP.stock.to_age && plan >= SP.stock.min_monthly * 12) ? SP.stock.monthly * 12 : 0;
       let ns = cash - inv, sell = 0;
       if (ns < 0) {
         let need = -ns;
         if (tv > 0 && need > 0) { const gr = Math.max((tv - tb) / tv, 0); const gross = Math.min(tv, need / (1 - TAXR * gr)); const tax = gross * gr * TAXR; tb -= tb * gross / tv; tv -= gross; need -= gross - tax; sell += gross; }
         if (nv > 0 && need > 0) { const gross = Math.min(nv, need); nb -= nb * gross / nv; nv -= gross; need -= gross; sell += gross; }
+        if (sv > 0 && need > 1e-9) { const gross = Math.min(sv, need); sb -= sb * gross / sv; sv -= gross; need -= gross; sell += gross; }  // 個別株は最後に売る
         ns = need > 1e-9 ? -need : 0;
       }
       if (safe > 0 && ns < safe) { const k = Math.max(ns, 0) / safe; sp *= k; si *= k; }
       else if (ns > safe) sp += ns - safe;
       if (ns <= 0) { sp = Math.min(ns, 0); si = 0; }
-      const room = Math.max(0, Math.min(360, 1800 - nb)), invN = Math.min(inv, room), invT = inv - invN;
+      const room0 = Math.max(0, Math.min(360, 1800 - nb - sb)), sb0 = Math.min(stPlan, inv), sbuy = sb0 <= room0 + 1e-9 ? sb0 : 0;  // NISA枠が足りない年は個別株を買わない
+      sv += sbuy; sb += sbuy;
+      const room = room0 - sbuy, invN = Math.min(inv - sbuy, room), invT = inv - sbuy - invN;
       nv += invN; nb += invN; tv += invT; tb += invT;
       let invAll = inv;
       // 定年前後からの現金ルール：現金を本人の生活費のcmか月分に保つ（超えた分は投資、足りない分は危険資産を売る）
@@ -241,41 +249,45 @@
         const target = (H ? +r.h_cost : +r.w_cost) * cm / 12, cur = sp + si;
         if (cur > target + 1e-9) {
           const ex = cur - target, k = cur > 0 ? target / cur : 0; sp *= k; si *= k;
-          const room2 = Math.max(0, Math.min(360 - invN, 1800 - nb)), en = Math.min(ex, room2), et = ex - en;
+          const room2 = Math.max(0, Math.min(360 - invN - sbuy, 1800 - nb - sb)), en = Math.min(ex, room2), et = ex - en;
           nv += en; nb += en; tv += et; tb += et; invAll += ex;
-        } else if (cur < target - 1e-9 && tv + nv > 0) {
+        } else if (cur < target - 1e-9 && tv + nv + sv > 0) {
           let need = target - cur, got = 0;
           if (tv > 0) { const gr = Math.max((tv - tb) / tv, 0); const gross = Math.min(tv, need / (1 - TAXR * gr)); const tax = gross * gr * TAXR; tb -= tb * gross / tv; tv -= gross; need -= gross - tax; got += gross - tax; sell += gross; }
           if (nv > 0 && need > 1e-9) { const gross = Math.min(nv, need); nb -= nb * gross / nv; nv -= gross; need -= gross; got += gross; sell += gross; }
+          if (sv > 0 && need > 1e-9) { const gross = Math.min(sv, need); sb -= sb * gross / sv; sv -= gross; need -= gross; got += gross; sell += gross; }
           if (cur <= 0) { sp = cur + got; si = 0; } else sp += got;
         }
       }
       if (sp + si > 0) si += (sp + si) * SP.safe_rate * (1 - TAXR);
       nv *= 1 + rr; tv *= 1 + rr; kv[0] *= 1 + rr; kv[1] *= 1 + rr; xv[0] *= 1 + rr; xv[1] *= 1 + rr;
+      const div = stk ? sv * stk.div : 0; divCum += div;
+      if (stk) sv *= 1 + stk.g;
+      if (div) { if (sp < 0) sp += div; else si += div; }
       const o = {age: pa, wife_age: a, year: r.year, event: r.event, defl: f, surplus, invest: invAll, sell, safe_p: sp, safe_i: si, nisa_p: nb, nisa_g: nv - nb, tax_p: tb, tax_g: tv - tb,
-        total: sp + si + nv + tv, gift, gift_w: giftMine, gift_h: gift + gtax - giftMine, son_p: kb[0], son_g: kv[0] - kb[0], dau_p: kb[1], dau_g: kv[1] - kb[1], son_xp: xb[0], son_xg: xv[0] - xb[0], dau_xp: xb[1], dau_xg: xv[1] - xb[1]};
+        total: sp + si + nv + tv + sv, st_p: sb, st_g: sv - sb, st: sv, st_buy: sbuy, st_div: div, st_div_cum: divCum, gift, gift_w: giftMine, gift_h: gift + gtax - giftMine, son_p: kb[0], son_g: kv[0] - kb[0], dau_p: kb[1], dau_g: kv[1] - kb[1], son_xp: xb[0], son_xg: xv[0] - xb[0], dau_xp: xb[1], dau_xg: xv[1] - xb[1]};
       o.safe = o.safe_p + o.safe_i; o.nisa = o.nisa_p + o.nisa_g; o.taxable = o.tax_p + o.tax_g; o.kids = o.son_p + o.son_g + o.dau_p + o.dau_g + o.son_xp + o.son_xg + o.dau_xp + o.dau_xg;
       out.push(o);
     });
     return out;
   }
-  const SIMKEYS = ['surplus', 'invest', 'sell', 'safe_p', 'safe_i', 'nisa_p', 'nisa_g', 'tax_p', 'tax_g', 'total', 'safe', 'nisa', 'taxable', 'gift', 'gift_w', 'gift_h', 'son_p', 'son_g', 'dau_p', 'dau_g', 'son_xp', 'son_xg', 'dau_xp', 'dau_xg', 'kids', 'total_nokids', 'diff'];
+  const SIMKEYS = ['surplus', 'invest', 'sell', 'safe_p', 'safe_i', 'nisa_p', 'nisa_g', 'tax_p', 'tax_g', 'total', 'safe', 'nisa', 'taxable', 'gift', 'gift_w', 'gift_h', 'son_p', 'son_g', 'dau_p', 'dau_g', 'son_xp', 'son_xg', 'dau_xp', 'dau_xg', 'kids', 'st_p', 'st_g', 'st', 'st_buy', 'st_div', 'st_div_cum', 'total_nokids', 'diff'];
   // CSV と同じ形（age は文字列、金額は _real / _nom）に直す。baseRows は「こどもNISAなし」の同じ人のデータ（差の計算用）
   function toRows(sim, baseRows){
     const byAge = {}; (baseRows || []).forEach((d) => { byAge[d.age] = d; });
     return sim.map((o) => {
       const b = byAge[String(o.age)]; o.total_nokids = b ? +b.total_nom : o.total; o.diff = o.total - o.total_nokids;
-      const r = {age: String(o.age), year: String(o.year), event: o.event, risky_pct: o.total > 0 ? String(Math.round(100 * (o.nisa + o.taxable) / o.total)) : ''};
+      const r = {age: String(o.age), year: String(o.year), event: o.event, risky_pct: o.total > 0 ? String(Math.round(100 * (o.nisa + o.taxable + o.st) / o.total)) : ''};
       SIMKEYS.forEach((k) => { r[k + '_real'] = String(Math.round(o[k] / o.defl)); r[k + '_nom'] = String(Math.round(o[k])); });
       return r;
     });
   }
   // ページ上の条件（初期値は試算どおり＝変更なし）。m が 5 のときは積立額を変えない
-  const SIMDEF = {w: {from: SP.kd.w[0], to: SP.kd.w[1], m: SP.kd.w[2]}, h: {from: SP.kd.h[0], to: SP.kd.h[1], m: SP.kd.h[2]}, ks: SP.kd.start, r: SP.risky_rate, ga: SP.kids.after_mode, cm: SP.cash_months};
+  const SIMDEF = {w: {from: SP.kd.w[0], to: SP.kd.w[1], m: SP.kd.w[2]}, h: {from: SP.kd.h[0], to: SP.kd.h[1], m: SP.kd.h[2]}, ks: SP.kd.start, r: SP.risky_rate, ga: SP.kids.after_mode, cm: SP.cash_months, sd: SP.stock.div, sg: SP.stock.g};
   let SIMSET = JSON.parse(JSON.stringify(SIMDEF)), SIMCACHE = null;
   function simGet(get){
     return (id) => {
-      if (!['alloc', 'alloc_h', 'alloc_kids', 'alloc_kids_h'].includes(id)) return get(id);
+      if (!['alloc', 'alloc_h', 'alloc_kids', 'alloc_kids_h', 'alloc_st', 'alloc_st_h'].includes(id)) return get(id);
       const b = get('alloc_base');
       if (b.status !== 'ok') return get(id);
       if (!SIMCACHE) {
@@ -284,7 +296,11 @@
         // 「資産配分」タブは妻65歳末まで、「こどもNISAあり」タブは妻・夫とも本人100歳末まで
         const w0 = toRows(simulate(b.data, SP, 'w', null, 0, false, r)), h0 = toRows(simulate(b.data, SP, 'h', null, 0, false, r));
         const w0L = toRows(simulate(b.data, SP, 'w', null, 0, false, r, T, T, 0, SIMSET.cm)), h0L = toRows(simulate(b.data, SP, 'h', null, 0, false, r, T, T, 0, SIMSET.cm));
-        SIMCACHE = {alloc: w0, alloc_h: h0, alloc_kids: toRows(simulate(b.data, SP, 'w', mo('w'), SIMSET.ks, true, r, T, T, SIMSET.ga, SIMSET.cm), w0L), alloc_kids_h: toRows(simulate(b.data, SP, 'h', mo('h'), SIMSET.ks, true, r, T, T, SIMSET.ga, SIMSET.cm), h0L)};
+        const wk = toRows(simulate(b.data, SP, 'w', mo('w'), SIMSET.ks, true, r, T, T, SIMSET.ga, SIMSET.cm), w0L), hk = toRows(simulate(b.data, SP, 'h', mo('h'), SIMSET.ks, true, r, T, T, SIMSET.ga, SIMSET.cm), h0L);
+        // 「個別株あり」タブ：「こどもNISAあり」と同じ条件に個別株を加え、差は「こどもNISAあり」との比較
+        const stk = {div: SIMSET.sd, g: SIMSET.sg};
+        SIMCACHE = {alloc: w0, alloc_h: h0, alloc_kids: wk, alloc_kids_h: hk,
+          alloc_st: toRows(simulate(b.data, SP, 'w', mo('w'), SIMSET.ks, true, r, T, T, SIMSET.ga, SIMSET.cm, stk), wk), alloc_st_h: toRows(simulate(b.data, SP, 'h', mo('h'), SIMSET.ks, true, r, T, T, SIMSET.ga, SIMSET.cm, stk), hk)};
       }
       return {status: 'ok', data: SIMCACHE[id]};
     };
@@ -374,6 +390,26 @@
       if (t === 'm' || t === 'n') { td.className = 'n'; td.textContent = (v === null || v === undefined || v === '') ? '' : fmt(+v); if (+v < 0) td.classList.add('lp-neg'); }
       else { td.textContent = v ?? ''; if (t === 'w') td.className = 'wrap'; } }); });
   }
+  // 夫婦合計の個別株（棒）と、個別株なしとの差（線）。横軸は妻の年齢
+  function stPairs(w, h){ const hb = {}; h.forEach((d) => { hb[+d.age - 1] = d; }); return w.map((d) => ({d, h: hb[+d.age]})); }
+  function stChart(el, wRows, hRows, C){
+    el.replaceChildren();
+    const sfx = '_' + modeOf(), v = (r, k) => r ? (num(r[k + sfx]) || 0) : 0;
+    const R = stPairs(wRows, hRows).filter((p) => p.h).map(({d, h}) => ({age: +d.age, year: d.year, st: v(d, 'st') + v(h, 'st'), diff: v(d, 'diff') + v(h, 'diff'), div: v(d, 'st_div_cum') + v(h, 'st_div_cum'), buy: v(d, 'st_buy') + v(h, 'st_buy')}));
+    const W = el.clientWidth || 600, H = 320, m = {t: 14, r: 12, b: 28, l: 64};
+    const x = d3.scaleBand().domain(R.map((d) => d.age)).range([m.l + 16, W - m.r]).padding(0.15);
+    const y = d3.scaleLinear().domain([Math.min(0, d3.min(R, (d) => d.diff)), Math.max(1, d3.max(R, (d) => Math.max(d.st, d.diff)))]).nice().range([H - m.b, m.t]);
+    const svg = svgOf(el, W, H, '夫婦の個別株の評価額と、個別株なしとの資産の差のグラフ');
+    axes(svg, x, y, W, H, m, ageTicks(R.map((d) => d.age), W));
+    svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(0)).attr('y2', y(0)).style('stroke', 'var(--cds-chart-reference)');
+    svg.append('g').selectAll('rect').data(R).join('rect').attr('x', (d) => x(d.age)).attr('width', x.bandwidth()).attr('y', (d) => y(Math.max(0, d.st))).attr('height', (d) => Math.abs(y(d.st) - y(0))).style('fill', C(2)).style('opacity', 0.85);
+    const cx = (d) => x(d.age) + x.bandwidth() / 2;
+    svg.append('path').datum(R).attr('fill', 'none').style('stroke', C(4)).attr('stroke-width', 2).attr('d', d3.line().x(cx).y((d) => y(d.diff)));
+    const tip = tipBox(el);
+    svg.append('g').selectAll('rect').data(R).join('rect').attr('x', (d) => x(d.age)).attr('width', x.step()).attr('y', 0).attr('height', H - m.b).style('fill', 'transparent')
+      .on('mousemove', (ev, d) => showTip(el, tip, cx(d), [{text: `妻${d.age}歳・夫${d.age + 1}歳（${d.year}年末）・${modeOf() === 'nom' ? '名目' : '実質'}`}, {text: `個別株の評価額（夫婦） ${fmt(d.st)}万円`}, {text: `この年の購入 ${fmt(d.buy)}万円・配当の累計 ${fmt(d.div)}万円`}, {text: `個別株なしとの資産の差（夫婦） ${fmt(d.diff)}万円`, ev: true}]))
+      .on('mouseleave', () => { tip.hidden = true; });
+  }
   const DRAWS = {
     modeword: (el) => { el.textContent = MODE_LABEL[modeOf()]; },
     hl: (el, get) => { const s = get('headline'); if (s.status !== 'ok') return notReady(el, s); el.replaceChildren();
@@ -396,7 +432,13 @@
       if (!r) { sp.textContent = '—'; el.appendChild(sp); return; }
       const v = metric === 'risky_pct' ? +r.risky_pct : +r[metric + '_' + modeOf()];
       sp.setAttribute('data-field', metric === 'risky_pct' ? 'risky_pct' : metric + '_' + modeOf()); sp.textContent = fmt(v); el.appendChild(sp); },
-    achart: (el, get, C) => { const s = get(el.getAttribute('data-source') || 'alloc'); if (s.status !== 'ok') return notReady(el, s); allocChart(el, s.data, C, AL, (el.getAttribute('data-who') || '妻') + 'の資産の内訳のグラフ', el.getAttribute('data-who') || '妻'); },
+    stchart: (el, get, C) => { const w = get('alloc_st'), h = get('alloc_st_h'); if (w.status !== 'ok' || h.status !== 'ok') return notReady(el, w.status !== 'ok' ? w : h); stChart(el, w.data, h.data, C); },
+    stsum: (el, get) => { const w = get('alloc_st'), h = get('alloc_st_h'); if (w.status !== 'ok' || h.status !== 'ok') return notReady(el, w.status !== 'ok' ? w : h); el.replaceChildren();
+      const sfx = '_' + modeOf(), a = el.getAttribute('data-age'), k = el.getAttribute('data-metric'), dw = w.data.find((d) => d.age === a), dh = h.data.find((d) => +d.age === +a + 1);
+      el.textContent = dw ? fmt((num(dw[k + sfx]) || 0) + (dh ? num(dh[k + sfx]) || 0 : 0)) : '—'; },
+    tst: (el, get) => { const s = get(el.getAttribute('data-source') || 'alloc_st'); if (s.status !== 'ok') return el.replaceChildren();
+      table(el, s.data, [['age', '年齢', ''], ['year', '年', ''], ['st_buy', '個別株の購入', 'm'], ['st_p', '個別株 元本', 'm'], ['st_g', '個別株 値上がり益', 'm'], ['st', '個別株 評価額', 'm'], ['st_div', '受け取った配当', 'm'], ['st_div_cum', '配当の累計', 'm'], ['nisa', 'NISA（投資信託）', 'm'], ['total', '資産合計', 'm'], ['diff', '個別株なしとの差', 'm'], ['event', 'イベント', 'w']]); },
+    achart: (el, get, C) => { const s = get(el.getAttribute('data-source') || 'alloc'); if (s.status !== 'ok') return notReady(el, s); allocChart(el, s.data, C, el.getAttribute('data-list') === 'st' ? ALS : AL, (el.getAttribute('data-who') || '妻') + 'の資産の内訳のグラフ', el.getAttribute('data-who') || '妻'); },
     kchart: (el, get, C) => { const s = get(el.getAttribute('data-source') || 'alloc_kids'); if (s.status !== 'ok') return notReady(el, s); allocChart(el, s.data.filter((d) => +d.age >= 29), C, KD, '子どものこどもNISA資産の内訳のグラフ', '妻'); },
     talloc: (el, get) => { const s = get(el.getAttribute('data-source') || 'alloc'); if (s.status !== 'ok') return el.replaceChildren();
       table(el, s.data, [['age', '年齢', ''], ['year', '年', ''], ['surplus', '収支', 'm'], ['invest', '危険資産への積立', 'm'], ['sell', '危険資産の売却', 'm'], ['safe_p', '①安全資産 元本', 'm'], ['safe_i', '④安全資産 利息', 'm'],
@@ -428,7 +470,7 @@
     document.querySelectorAll('[data-legend]').forEach((el) => { const k = el.getAttribute('data-legend');
       const c = k === 'ok' ? 'var(--color-ok)' : k === 'bad' ? 'var(--color-bad)' : k === 'ev' ? 'var(--cds-chart-axis)' : C(+k);
       if (el.classList.contains('dash')) el.style.borderColor = c; else el.style.background = c; });
-    document.querySelectorAll('[data-alegend]').forEach((el) => { const s = AL.concat(KD).find((e) => e.k === el.getAttribute('data-alegend')); if (!s) return; el.style.background = C(s.c); el.style.opacity = s.o; });
+    document.querySelectorAll('[data-alegend]').forEach((el) => { const s = ALS.concat(KD).find((e) => e.k === el.getAttribute('data-alegend')); if (!s) return; el.style.background = C(s.c); el.style.opacity = s.o; });
     document.querySelectorAll('[data-slegend]').forEach((el) => { const s = STRESS[+el.getAttribute('data-slegend')]; if (!s) return; if (s.da) { el.style.background = 'none'; el.style.borderTop = `2px dashed ${C(s.c)}`; el.style.height = '0'; } else el.style.background = C(s.c); });
     document.querySelectorAll('[data-famlegend]').forEach((el) => { el.style.background = C(+el.getAttribute('data-famlegend')); });
     document.querySelectorAll('[data-pflegend]').forEach((el) => { el.style.background = C(+el.getAttribute('data-pflegend')); });
