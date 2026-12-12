@@ -5,7 +5,17 @@ A=json.load(open('assumptions.json',encoding='utf-8'))
 P=A['alloc']
 TAX=0.20315
 
-def run(sc='hyojun', kids=None, person='w', monthly_override=None, kid_start=None, to_age=None, own_to=None, after_mode=None, rr=None, cash_months=0, cash_from=None, stock=None):
+def prog_tax(v, ded, br):
+    """贈与税（累進）：v＝1人が1年に受け取った額、ded＝基礎控除、br＝[(基礎控除後の上限, 税率), ...]（最後の上限はNone）"""
+    t=max(0.0,v-ded); tax=0.0; lo=0.0
+    for u,rt in br:
+        hi=t if u is None else min(t,u)
+        if hi>lo: tax+=(hi-lo)*rt
+        if u is None or t<=u: break
+        lo=u
+    return tax
+
+def run(sc='hyojun', kids=None, person='w', monthly_override=None, kid_start=None, to_age=None, own_to=None, after_mode=None, rr=None, cash_months=0, cash_from=None, stock=None, gift_ext=None):
     """to_age は妻の年齢で何歳末まで計算するか（省略時は alloc.to_age＝65）、own_to は本人の年齢の上限（夫を100歳で止めるときなど）。
     person='w' は妻、'h' は夫（年齢は夫の年齢＝妻＋1歳で出力。積立は夫の年齢で40歳から増額、夫の定年の年（65歳）まで）。"""
     H=(person=='h')
@@ -34,7 +44,7 @@ def run(sc='hyojun', kids=None, person='w', monthly_override=None, kid_start=Non
                 if lo_<=pa<=hi_: plan=mm*12
         safe=s_p+s_i
         # こどもNISAへの贈与（妻の負担分＝世帯の手取り比率で按分）
-        gift_tot=0.0; gift_w=0.0; gtax=0.0
+        gift_tot=0.0; gift_w=0.0; gtax=0.0; rec=[0.0,0.0]
         if kids:
             for i,b in enumerate(K['birth_ages']):
                 ca=a-b
@@ -45,7 +55,7 @@ def run(sc='hyojun', kids=None, person='w', monthly_override=None, kid_start=Non
                 elif ca>=K.get('adult_from',99) and kb[i]<K.get('total_cap',0)-1e-9:
                     g=min(K['adult_annual'],K['total_cap']-kb[i])
                 if g>0:
-                    kv[i]+=g; kb[i]+=g; gift_tot+=g
+                    kv[i]+=g; kb[i]+=g; gift_tot+=g; rec[i]+=g
                     gtax+=max(0.0,g-K.get('gift_free',110))*K.get('gift_tax_rate',0.1)
                 # NISAへの贈与がない年に、非課税枠（年110万円）を課税口座へ贈与
                 x=0.0
@@ -53,8 +63,18 @@ def run(sc='hyojun', kids=None, person='w', monthly_override=None, kid_start=Non
                     full=kb[i]>=K['total_cap']-1e-9
                     if (am>=1 and full) or (am>=2 and ca<K.get('adult_from',18)): x=K.get('after_annual',110)
                 if x>0:
-                    xv[i]+=x; xb[i]+=x; gift_tot+=x
+                    xv[i]+=x; xb[i]+=x; gift_tot+=x; rec[i]+=x
                     gtax+=max(0.0,x-K.get('gift_free',110))*K.get('gift_tax_rate',0.1)
+            if gift_ext:
+                # 贈与の増額：gift_ext['from']歳から妻の贈与額をgift_ext['amt']に（夫は手取り比率で同じ比率に）。上乗せ分は子ども2人に均等に課税口座へ
+                born=[i for i,b in enumerate(K['birth_ages']) if a-b>=0]
+                if a>=gift_ext['from'] and born and gift_ext['amt']>gift_tot*r['share']+1e-9:
+                    extra=gift_ext['amt']/r['share']-gift_tot
+                    for i in born:
+                        e=extra/len(born); xv[i]+=e; xb[i]+=e; rec[i]+=e
+                    gift_tot+=extra
+                # 贈与税は表（基礎控除と累進税率）で子ども1人ごとに計算
+                gtax=sum(prog_tax(v,gift_ext['ded'],gift_ext['br']) for v in rec)
             gift_w=(gift_tot+gtax)*((1-r['share']) if H else r['share'])
         cash=safe+surplus-gift_w
         inv=min(plan,max(0.0,cash))

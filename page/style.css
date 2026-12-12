@@ -59,3 +59,7 @@
 .lp-pfright{display:flex;flex-direction:column;gap:var(--cds-gap-md);min-width:0}
 .lp-warn{color:var(--color-bad);font-size:var(--cds-font-size-caption);margin:0}
 .lp tr.lp-total td{font-weight:var(--cds-font-weight-medium);border-top:2px solid var(--color-border-line)}
+
+.lp-num{font:inherit;width:84px;padding:4px 6px;border:1px solid var(--color-border-line);border-radius:var(--cds-radius);background:var(--color-panel);color:var(--color-fg);text-align:right}
+.lp-gxtable{max-width:560px}
+.lp-gxtable input{font:inherit;width:72px;padding:3px 6px;border:1px solid var(--color-border-line);border-radius:var(--cds-radius);background:var(--color-panel);color:var(--color-fg);text-align:right;margin-right:4px}

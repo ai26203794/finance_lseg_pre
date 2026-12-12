@@ -128,8 +128,11 @@ AR0L=alloc.run('hyojun',kids=False,to_age=T100,own_to=T100,cash_months=CM); HR0L
 STK=A['alloc']['stock']
 ARS=alloc.run('hyojun',kids=True,to_age=T100,own_to=T100,monthly_override=[tuple(KD['w'])],kid_start=KD['start'],cash_months=CM,stock={'div':STK['div'],'g':STK['g']})
 HRS=alloc.run('hyojun',kids=True,person='h',to_age=T100,own_to=T100,monthly_override=[tuple(KD['h'])],kid_start=KD['start'],cash_months=CM,stock={'div':STK['div'],'g':STK['g']})
-ks=['surplus','invest','sell','safe_p','safe_i','nisa_p','nisa_g','tax_p','tax_g','total','safe','nisa','taxable','gift','gift_w','gift_h','son_p','son_g','dau_p','dau_g','son_xp','son_xg','dau_xp','dau_xg','kids','st_p','st_g','st','st_buy','st_div','st_div_cum','total_nokids','diff']
-for fname,AR,BASE in (('alloc',AR0,AR0),('alloc_kids',ARK,AR0L),('alloc_h',HR0,HR0),('alloc_kids_h',HRK,HR0L),('alloc_st',ARS,ARK),('alloc_st_h',HRS,HRK)):
+GX=A['alloc']['gift_ext']; GXA={'from':GX['from'],'amt':GX['amt'],'ded':GX['ded'],'br':[tuple(x) for x in GX['br']]}
+ARG=alloc.run('hyojun',kids=True,to_age=T100,own_to=T100,monthly_override=[tuple(KD['w'])],kid_start=KD['start'],cash_months=CM,stock={'div':STK['div'],'g':STK['g']},gift_ext=GXA)
+HRG=alloc.run('hyojun',kids=True,person='h',to_age=T100,own_to=T100,monthly_override=[tuple(KD['h'])],kid_start=KD['start'],cash_months=CM,stock={'div':STK['div'],'g':STK['g']},gift_ext=GXA)
+ks=['surplus','invest','sell','safe_p','safe_i','nisa_p','nisa_g','tax_p','tax_g','total','safe','nisa','taxable','gift','gift_tax','gift_w','gift_h','son_p','son_g','dau_p','dau_g','son_xp','son_xg','dau_xp','dau_xg','kids','st_p','st_g','st','st_buy','st_div','st_div_cum','total_nokids','diff']
+for fname,AR,BASE in (('alloc',AR0,AR0),('alloc_kids',ARK,AR0L),('alloc_h',HR0,HR0),('alloc_kids_h',HRK,HR0L),('alloc_st',ARS,ARK),('alloc_st_h',HRS,HRK),('alloc_gx',ARG,ARS),('alloc_gx_h',HRG,HRS)):
     with open(f'data/{fname}.csv','w',newline='',encoding='utf-8') as fp:
         w=csv.writer(fp)
         w.writerow(['age','year','risky_pct']+[f'{k}_{m}' for k in ks for m in ('real','nom')]+['event'])
