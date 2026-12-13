@@ -15,7 +15,7 @@ def prog_tax(v, ded, br):
         lo=u
     return tax
 
-def run(sc='hyojun', kids=None, person='w', monthly_override=None, kid_start=None, to_age=None, own_to=None, after_mode=None, rr=None, cash_months=0, cash_from=None, stock=None, gift_ext=None):
+def run(sc='hyojun', kids=None, person='w', monthly_override=None, kid_start=None, to_age=None, own_to=None, after_mode=None, rr=None, cash_months=0, cash_from=None, stock=None, gift_ext=None, rk=None, glide=None):
     """to_age は妻の年齢で何歳末まで計算するか（省略時は alloc.to_age＝65）、own_to は本人の年齢の上限（夫を100歳で止めるときなど）。
     person='w' は妻、'h' は夫（年齢は夫の年齢＝妻＋1歳で出力。積立は夫の年齢で40歳から増額、夫の定年の年（65歳）まで）。"""
     H=(person=='h')
@@ -131,15 +131,20 @@ def run(sc='hyojun', kids=None, person='w', monthly_override=None, kid_start=Non
                 else: s_p+=got
         # 1年間の運用
         if s_p+s_i>0: s_i+=(s_p+s_i)*P['safe_rate']*(1-TAX)
-        n_v*=1+RR; t_v*=1+RR
+        # 親の危険資産：glide={'from','span','dr','eq0','eq1'} なら、from歳からspan年かけて期待リターンをdr下げ、株式比率をeq0→eq1に
+        t_gl=min(1.0,max(0.0,(pa-glide['from'])/glide['span'])) if glide else 0.0
+        RRt=RR-(glide['dr']*t_gl if glide else 0.0)
+        eqs=(glide['eq0']+(glide['eq1']-glide['eq0'])*t_gl) if glide else 100.0
+        RK=RR if rk is None else rk  # 子どもの口座の期待リターン
+        n_v*=1+RRt; t_v*=1+RRt
         div=s_v*stock['div'] if stock else 0.0; div_cum+=div
         if stock: s_v*=1+stock['g']
         if div:
             if s_p<0: s_p+=div
             else: s_i+=div
-        kv=[v*(1+RR) for v in kv]; xv=[v*(1+RR) for v in xv]
+        kv=[v*(1+RK) for v in kv]; xv=[v*(1+RK) for v in xv]
         out.append(dict(age=pa,wife_age=a,year=r['year'],event=r['event'],defl=f,surplus=surplus,invest=inv,invest_nisa=inv_n,invest_tax=inv_t,sell=sell_t+sell_n,tax_on_sale=tax_paid,
-            safe_p=s_p,safe_i=s_i,nisa_p=n_b,nisa_g=n_v-n_b,tax_p=t_b,tax_g=t_v-t_b,total=s_p+s_i+n_v+t_v+s_v,st_p=s_b,st_g=s_v-s_b,st=s_v,st_buy=sbuy,st_div=div,st_div_cum=div_cum,gift=gift_tot,gift_tax=gtax,gift_w=gift_w,gift_h=gift_tot+gtax-gift_w,share=r['share'],
+            safe_p=s_p,safe_i=s_i,nisa_p=n_b,nisa_g=n_v-n_b,tax_p=t_b,tax_g=t_v-t_b,total=s_p+s_i+n_v+t_v+s_v,st_p=s_b,st_g=s_v-s_b,st=s_v,st_buy=sbuy,st_div=div,st_div_cum=div_cum,gift=gift_tot,gift_tax=gtax,eqs=eqs,gift_w=gift_w,gift_h=gift_tot+gtax-gift_w,share=r['share'],
             son_p=kb[0],son_g=kv[0]-kb[0],dau_p=kb[1],dau_g=kv[1]-kb[1],son_xp=xb[0],son_xg=xv[0]-xb[0],dau_xp=xb[1],dau_xg=xv[1]-xb[1]))
     return out
 

@@ -121,6 +121,10 @@ with open('data/houses.csv','w',newline='',encoding='utf-8') as fp:
 import alloc
 T100=A['alloc'].get('kids_to_age',100)
 KD=A['alloc']['kids_defaults']; CM=A['alloc']['cash_rule']['months']
+import functools, jpm
+_GL=A['alloc']['glide']; GL={'from':_GL['from'],'span':_GL['span'],'eq0':_GL['eq0'],'eq1':_GL['eq1'],'dr':_GL['dr_by_end'][str(_GL['eq1'])]}
+_KP=A['alloc']['kids_port']; RK=jpm.anchored({'world':.4,'japan':.4,'em':.2})/100 if _KP['default']=='A' else A['alloc']['risky_rate']  # 子どもA＝4:4:2をJ.P.モルガン前提・採用案5.9%基準で
+alloc.run=functools.partial(alloc.run, glide=GL, rk=RK)  # 全シナリオ共通：退職前後のリスク低減と、子どもの口座の期待リターン
 AR0=alloc.run('hyojun',kids=False); ARK=alloc.run('hyojun',kids=True,to_age=T100,own_to=T100,monthly_override=[tuple(KD['w'])],kid_start=KD['start'],cash_months=CM)
 HR0=alloc.run('hyojun',kids=False,person='h'); HRK=alloc.run('hyojun',kids=True,person='h',to_age=T100,own_to=T100,monthly_override=[tuple(KD['h'])],kid_start=KD['start'],cash_months=CM)
 # 「こどもNISAあり」との差を100歳まで出すための、こどもNISAなしの100歳までの計算
@@ -135,11 +139,11 @@ ks=['surplus','invest','sell','safe_p','safe_i','nisa_p','nisa_g','tax_p','tax_g
 for fname,AR,BASE in (('alloc',AR0,AR0),('alloc_kids',ARK,AR0L),('alloc_h',HR0,HR0),('alloc_kids_h',HRK,HR0L),('alloc_st',ARS,ARK),('alloc_st_h',HRS,HRK),('alloc_gx',ARG,ARS),('alloc_gx_h',HRG,HRS)):
     with open(f'data/{fname}.csv','w',newline='',encoding='utf-8') as fp:
         w=csv.writer(fp)
-        w.writerow(['age','year','risky_pct']+[f'{k}_{m}' for k in ks for m in ('real','nom')]+['event'])
+        w.writerow(['age','year','risky_pct','eqs']+[f'{k}_{m}' for k in ks for m in ('real','nom')]+['event'])
         for o,o0 in zip(AR,BASE):
             o['safe']=o['safe_p']+o['safe_i']; o['nisa']=o['nisa_p']+o['nisa_g']; o['taxable']=o['tax_p']+o['tax_g']
             o['kids']=o['son_p']+o['son_g']+o['dau_p']+o['dau_g']+o['son_xp']+o['son_xg']+o['dau_xp']+o['dau_xg']; o['total_nokids']=o0['total']; o['diff']=o['total']-o0['total']
-            w.writerow([o['age'],o['year'],round(100*(o['nisa']+o['taxable']+o['st'])/o['total']) if o['total']>0 else '']+sum(([round(o[k]/o['defl']),round(o[k])] for k in ks),[])+[o['event']])
+            w.writerow([o['age'],o['year'],round(100*(o['nisa']+o['taxable']+o['st'])/o['total']) if o['total']>0 else '',round(o['eqs'],1)]+sum(([round(o[k]/o['defl']),round(o[k])] for k in ks),[])+[o['event']])
 # alloc_base（ページ上で条件を変えて再計算するための入力）
 RB=json.load(open('output/rows_hyojun.json',encoding='utf-8'))
 with open('data/alloc_base.csv','w',newline='',encoding='utf-8') as fp:

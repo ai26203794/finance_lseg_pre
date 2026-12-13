@@ -148,7 +148,7 @@
     el.replaceChildren();
     const sfx = '_' + modeOf();
     const R = rows.map((d) => { const safe = num(d['safe' + sfx]) || 0, risky = (num(d['nisa' + sfx]) || 0) + (num(d['taxable' + sfx]) || 0);
-      const o = {age: +d.age, year: d.year, safe, risky}; STRESS.forEach((s, i) => { o['s' + i] = safe + risky * (1 - s.d); }); return o; });
+      const o = {age: +d.age, year: d.year, safe, risky}; const eq = (num(d.eqs) ?? 100) / 100; o.eq = eq; STRESS.forEach((s, i) => { o['s' + i] = safe + risky * (1 - s.d * eq); }); return o; });
     const W = el.clientWidth || 600, H = 300, m = {t: 12, r: 12, b: 28, l: 64};
     const x = d3.scaleLinear().domain(d3.extent(R, (d) => d.age)).range([m.l + 18, W - m.r - 14]);
     const y = d3.scaleLinear().domain([0, d3.max(R, (d) => d.s0)]).nice().range([H - m.b, m.t]);
@@ -200,13 +200,22 @@
   }
   // 資産配分の再計算（alloc.py と同じ計算をページ上で行う）。条件を変えると「こどもNISAあり」タブのグラフが変わる
   const TAXR = 0.20315;
+  // J.P.モルガン2027年LTCMA（円ベース）による期待リターン：正味＝算術−σ²/2−信託報酬。採用案の5.9%を基準に差を足し引きする
+  function jpmNet(w, fee = SP.jpm.fee){
+    const J = SP.jpm, ks = Object.keys(w).filter((k) => w[k] > 0), tot = ks.reduce((s, k) => s + w[k], 0) || 1;
+    let a = 0, v = 0, f = 0;
+    ks.forEach((i) => { a += w[i] / tot * J.a[i].arith; f += w[i] / tot * fee[i]; ks.forEach((j) => { v += (w[i] / tot) * (w[j] / tot) * J.a[i].vol * J.a[j].vol * (i === j ? 1 : (J.corr[i + '|' + j] ?? J.corr[j + '|' + i])); }); });
+    return {arith: a, sd: Math.sqrt(v), geo: a - v / 200, fee: f, net: a - v / 200 - f};
+  }
+  const jpmAnch = (w) => SP.jpm.comp + jpmNet(w).net - jpmNet(SP.jpm.adopt).net;
+  function kidsRateA(){ return jpmAnch({world: (PFSET.acwi || 0) / 100, japan: (PFSET.topix || 0) / 100, em: (PFSET.em || 0) / 100}) / 100; }
   // 贈与税（累進）：v＝1人が1年に受け取った額、ded＝基礎控除、br＝[[基礎控除後の上限, 税率], ...]（最後の上限は null）
   function progTax(v, ded, br){
     const t = Math.max(0, v - ded); let tax = 0, lo = 0;
     for (const [u, rt] of br) { const hi = u === null ? t : Math.min(t, u); if (hi > lo) tax += (hi - lo) * rt; if (u === null || t <= u) break; lo = u; }
     return tax;
   }
-  function simulate(base, SP, person, mo, kidStart, kidsOn = true, rr = SP.risky_rate, wifeTo = SP.to_age, ownTo = 999, am = SP.kids.after_mode, cm = 0, stk = null, gx = null){
+  function simulate(base, SP, person, mo, kidStart, kidsOn = true, rr = SP.risky_rate, wifeTo = SP.to_age, ownTo = 999, am = SP.kids.after_mode, cm = 0, stk = null, gx = null, rk = rr, gl = null){
     const H = person === 'h', K = SP.kids;
     let sp = H ? SP.h_start : SP.w_start, si = 0, nv = 0, nb = 0, tv = 0, tb = 0;
     const kv = [0, 0], kb = [0, 0], xv = [0, 0], xb = [0, 0], out = [];
@@ -277,12 +286,14 @@
         }
       }
       if (sp + si > 0) si += (sp + si) * SP.safe_rate * (1 - TAXR);
-      nv *= 1 + rr; tv *= 1 + rr; kv[0] *= 1 + rr; kv[1] *= 1 + rr; xv[0] *= 1 + rr; xv[1] *= 1 + rr;
+      // 親の危険資産：gl={from, span, dr, eq0, eq1} なら、from歳からspan年かけて期待リターンをdr下げ、株式比率をeq0→eq1に
+      const tg = gl ? Math.min(1, Math.max(0, (pa - gl.from) / gl.span)) : 0, rrT = rr - (gl ? gl.dr * tg : 0), eqs = gl ? gl.eq0 + (gl.eq1 - gl.eq0) * tg : 100;
+      nv *= 1 + rrT; tv *= 1 + rrT; kv[0] *= 1 + rk; kv[1] *= 1 + rk; xv[0] *= 1 + rk; xv[1] *= 1 + rk;  // 子どもの口座は rk
       const div = stk ? sv * stk.div : 0; divCum += div;
       if (stk) sv *= 1 + stk.g;
       if (div) { if (sp < 0) sp += div; else si += div; }
       const o = {age: pa, wife_age: a, year: r.year, event: r.event, defl: f, surplus, invest: invAll, sell, safe_p: sp, safe_i: si, nisa_p: nb, nisa_g: nv - nb, tax_p: tb, tax_g: tv - tb,
-        gift_tax: gtax, total: sp + si + nv + tv + sv, st_p: sb, st_g: sv - sb, st: sv, st_buy: sbuy, st_div: div, st_div_cum: divCum, gift, gift_w: giftMine, gift_h: gift + gtax - giftMine, son_p: kb[0], son_g: kv[0] - kb[0], dau_p: kb[1], dau_g: kv[1] - kb[1], son_xp: xb[0], son_xg: xv[0] - xb[0], dau_xp: xb[1], dau_xg: xv[1] - xb[1]};
+        gift_tax: gtax, eqs, total: sp + si + nv + tv + sv, st_p: sb, st_g: sv - sb, st: sv, st_buy: sbuy, st_div: div, st_div_cum: divCum, gift, gift_w: giftMine, gift_h: gift + gtax - giftMine, son_p: kb[0], son_g: kv[0] - kb[0], dau_p: kb[1], dau_g: kv[1] - kb[1], son_xp: xb[0], son_xg: xv[0] - xb[0], dau_xp: xb[1], dau_xg: xv[1] - xb[1]};
       o.safe = o.safe_p + o.safe_i; o.nisa = o.nisa_p + o.nisa_g; o.taxable = o.tax_p + o.tax_g; o.kids = o.son_p + o.son_g + o.dau_p + o.dau_g + o.son_xp + o.son_xg + o.dau_xp + o.dau_xg;
       out.push(o);
     });
@@ -294,13 +305,13 @@
     const byAge = {}; (baseRows || []).forEach((d) => { byAge[d.age] = d; });
     return sim.map((o) => {
       const b = byAge[String(o.age)]; o.total_nokids = b ? +b.total_nom : o.total; o.diff = o.total - o.total_nokids;
-      const r = {age: String(o.age), year: String(o.year), event: o.event, risky_pct: o.total > 0 ? String(Math.round(100 * (o.nisa + o.taxable + o.st) / o.total)) : ''};
+      const r = {age: String(o.age), year: String(o.year), event: o.event, eqs: String(Math.round(o.eqs * 10) / 10), risky_pct: o.total > 0 ? String(Math.round(100 * (o.nisa + o.taxable + o.st) / o.total)) : ''};
       SIMKEYS.forEach((k) => { r[k + '_real'] = String(Math.round(o[k] / o.defl)); r[k + '_nom'] = String(Math.round(o[k])); });
       return r;
     });
   }
   // ページ上の条件（初期値は試算どおり＝変更なし）。m が 5 のときは積立額を変えない
-  const SIMDEF = {w: {from: SP.kd.w[0], to: SP.kd.w[1], m: SP.kd.w[2]}, h: {from: SP.kd.h[0], to: SP.kd.h[1], m: SP.kd.h[2]}, ks: SP.kd.start, r: SP.risky_rate, ga: SP.kids.after_mode, cm: SP.cash_months, sd: SP.stock.div, sg: SP.stock.g, gf: SP.gx.from, gm: SP.gx.amt};
+  const SIMDEF = {w: {from: SP.kd.w[0], to: SP.kd.w[1], m: SP.kd.w[2]}, h: {from: SP.kd.h[0], to: SP.kd.h[1], m: SP.kd.h[2]}, ks: SP.kd.start, r: SP.risky_rate, ga: SP.kids.after_mode, cm: SP.cash_months, sd: SP.stock.div, sg: SP.stock.g, gf: SP.gx.from, gm: SP.gx.amt, kp: SP.kp.default === 'A' ? 1 : 2, gs: SP.glide.from, ge: SP.glide.eq1};
   const GTAXDEF = {ded: SP.gx.ded, br: SP.gx.br.map((x) => x.slice())};
   let GTAX = {ded: GTAXDEF.ded, br: GTAXDEF.br.map((x) => x.slice())};
   let SIMSET = JSON.parse(JSON.stringify(SIMDEF)), SIMCACHE = null;
@@ -312,18 +323,23 @@
       if (!SIMCACHE) {
         const mo = (p) => { const s = SIMSET[p]; return s.m === 5 ? null : {from: Math.min(s.from, s.to), to: Math.max(s.from, s.to), m: s.m}; };
         const r = SIMSET.r, T = SP.kids_to_age;
-        // 「資産配分」タブは妻65歳末まで、「こどもNISAあり」タブは妻・夫とも本人100歳末まで
-        const w0 = toRows(simulate(b.data, SP, 'w', null, 0, false, r)), h0 = toRows(simulate(b.data, SP, 'h', null, 0, false, r));
-        const w0L = toRows(simulate(b.data, SP, 'w', null, 0, false, r, T, T, 0, SIMSET.cm)), h0L = toRows(simulate(b.data, SP, 'h', null, 0, false, r, T, T, 0, SIMSET.cm));
-        const wk = toRows(simulate(b.data, SP, 'w', mo('w'), SIMSET.ks, true, r, T, T, SIMSET.ga, SIMSET.cm), w0L), hk = toRows(simulate(b.data, SP, 'h', mo('h'), SIMSET.ks, true, r, T, T, SIMSET.ga, SIMSET.cm), h0L);
+        // 子どもの口座の期待リターン：A＝危険資産ポートフォリオタブの子どもの配分（J.P.モルガンの前提・採用案5.9%基準）、B＝親と同じ
+        const rk = SIMSET.kp === 1 ? kidsRateA() : r;
+        // 退職前後のリスク低減（採用案の方針）：gs歳から15年かけて株式比率を88%→ge%に
+        const gl = {from: SIMSET.gs, span: SP.glide.span, eq0: SP.glide.eq0, eq1: SIMSET.ge === 88 ? SP.glide.eq0 : SIMSET.ge, dr: SP.glide.ends[String(SIMSET.ge)] || 0};
+        const S = (p, m_, ks, kOn, wT, oT, am, cm, stk, gx) => simulate(b.data, SP, p, m_, ks, kOn, r, wT, oT, am, cm, stk, gx, rk, gl);
+        // 「資産配分」タブは妻65歳末まで、「こどもNISAあり」タブ以降は妻・夫とも本人100歳末まで
+        const w0 = toRows(S('w', null, 0, false, SP.to_age, 999, SP.kids.after_mode, 0, null, null)), h0 = toRows(S('h', null, 0, false, SP.to_age, 999, SP.kids.after_mode, 0, null, null));
+        const w0L = toRows(S('w', null, 0, false, T, T, 0, SIMSET.cm, null, null)), h0L = toRows(S('h', null, 0, false, T, T, 0, SIMSET.cm, null, null));
+        const wk = toRows(S('w', mo('w'), SIMSET.ks, true, T, T, SIMSET.ga, SIMSET.cm, null, null), w0L), hk = toRows(S('h', mo('h'), SIMSET.ks, true, T, T, SIMSET.ga, SIMSET.cm, null, null), h0L);
         // 「個別株あり」タブ：「こどもNISAあり」と同じ条件に個別株を加え、差は「こどもNISAあり」との比較
         const stk = {div: SIMSET.sd, g: SIMSET.sg};
         SIMCACHE = {alloc: w0, alloc_h: h0, alloc_kids: wk, alloc_kids_h: hk,
-          alloc_st: toRows(simulate(b.data, SP, 'w', mo('w'), SIMSET.ks, true, r, T, T, SIMSET.ga, SIMSET.cm, stk), wk), alloc_st_h: toRows(simulate(b.data, SP, 'h', mo('h'), SIMSET.ks, true, r, T, T, SIMSET.ga, SIMSET.cm, stk), hk)};
+          alloc_st: toRows(S('w', mo('w'), SIMSET.ks, true, T, T, SIMSET.ga, SIMSET.cm, stk, null), wk), alloc_st_h: toRows(S('h', mo('h'), SIMSET.ks, true, T, T, SIMSET.ga, SIMSET.cm, stk, null), hk)};
         // 「贈与を増やす」タブ：「個別株あり」と同じ条件に贈与の増額と贈与税の表を加え、差は「個別株あり」との比較
         const gx = {from: SIMSET.gf, amt: SIMSET.gm, ded: GTAX.ded, br: GTAX.br};
-        SIMCACHE.alloc_gx = toRows(simulate(b.data, SP, 'w', mo('w'), SIMSET.ks, true, r, T, T, SIMSET.ga, SIMSET.cm, stk, gx), SIMCACHE.alloc_st);
-        SIMCACHE.alloc_gx_h = toRows(simulate(b.data, SP, 'h', mo('h'), SIMSET.ks, true, r, T, T, SIMSET.ga, SIMSET.cm, stk, gx), SIMCACHE.alloc_st_h);
+        SIMCACHE.alloc_gx = toRows(S('w', mo('w'), SIMSET.ks, true, T, T, SIMSET.ga, SIMSET.cm, stk, gx), SIMCACHE.alloc_st);
+        SIMCACHE.alloc_gx_h = toRows(S('h', mo('h'), SIMSET.ks, true, T, T, SIMSET.ga, SIMSET.cm, stk, gx), SIMCACHE.alloc_st_h);
       }
       return {status: 'ok', data: SIMCACHE[id]};
     };
@@ -337,22 +353,23 @@
     document.querySelectorAll('[data-simreset]').forEach((b) => b.addEventListener('click', () => { SIMSET = JSON.parse(JSON.stringify(SIMDEF)); SIMCACHE = null; sync(); redraw(); }));
     sync();
   }
-  // 危険資産ポートフォリオ（子ども）：比率の入力・円グラフ・商品表・ポートフォリオの期待リターン
-  const PFKEYS = [{k: 'acwi', c: 0}, {k: 'n225', c: 1}, {k: 'em', c: 2}];
-  const PFDEF = {acwi: 40, n225: 40, em: 20, sc: 'growth'};
+  // 危険資産ポートフォリオ：親（採用案・比率は固定）と子ども（比率を入力）。期待リターンはJ.P.モルガン2027年LTCMA（円ベース）
+  const PFKEYS = [{k: 'acwi', c: 0}, {k: 'topix', c: 1}, {k: 'em', c: 2}];
+  const PFDEF = {acwi: 40, topix: 40, em: 20};
   let PFSET = Object.assign({}, PFDEF);
-  const pct = (v, d = 2) => (v === null || v === undefined || isNaN(v)) ? '—' : v.toFixed(d) + '%';
+  const pct = (v, d = 2) => (v === null || v === undefined || v === '' || isNaN(v)) ? '—' : (+v).toFixed(d) + '%';
+  const numOr = (v, f) => (v === null || v === undefined || v === '' || isNaN(+v)) ? '—' : f(+v);
   function pfCalc(get, set){
-    const f = get('funds'), e = get('expret'); if (f.status !== 'ok' || e.status !== 'ok') return null;
-    const sc = e.data.find((d) => d.scenario === PFSET.sc) || e.data[0], infl = +sc.inflation;
-    const sum = PFKEYS.reduce((s, p) => s + (+PFSET[p.k] || 0), 0);
-    const rows = PFKEYS.map((p) => { const d = f.data.find((r) => r.set === set && r.key === p.k); if (!d) return null;
-      const gross = +sc[d.asset], fee = +d.fee, w = (+PFSET[p.k] || 0) / 100;
-      return {key: p.k, c: p.c, d, w, gross, fee, netNom: gross - fee, netReal: gross - fee - infl}; }).filter(Boolean);
-    const tot = {w: sum / 100, gross: 0, fee: 0, netNom: 0, netReal: 0};
-    if (sum > 0) rows.forEach((r) => { const k = r.w / tot.w; tot.gross += r.gross * k; tot.fee += r.fee * k; tot.netNom += r.netNom * k; tot.netReal += r.netReal * k; });
-    tot.comp = tot.netNom - 1.5; tot.compReal = tot.comp - infl;
-    return {rows, tot, sum, sc, infl};
+    const f = get('funds'), j = get('jpm'); if (f.status !== 'ok' || j.status !== 'ok') return null;
+    const J = {}; j.data.forEach((d) => { J[d.asset] = d; });
+    const keys = set === 'parent' ? f.data.filter((d) => d.set === 'parent').map((d, i) => ({k: d.key, c: i})) : PFKEYS;
+    const rows = keys.map((p) => { const d = f.data.find((r) => r.set === set && r.key === p.k); if (!d) return null;
+      const w = (set === 'parent' ? +d.weight : (+PFSET[p.k] || 0)) / 100, jj = J[d.asset];
+      return {key: p.k, c: p.c, d, w, asset: d.asset, arith: +jj.arith, vol: +jj.vol, fee: +d.fee}; }).filter(Boolean);
+    const sum = Math.round(rows.reduce((s, r) => s + r.w, 0) * 10000) / 100;
+    const w = {}, fee = {}; rows.forEach((r) => { w[r.asset] = (w[r.asset] || 0) + r.w; fee[r.asset] = r.fee; });
+    const n = jpmNet(w, Object.assign({}, SP.jpm.fee, fee)), comp = SP.jpm.comp + n.net - jpmNet(SP.jpm.adopt).net;
+    return {rows, sum, tot: {arith: n.arith, sd: n.sd, fee: n.fee, comp, compReal: comp - 2}};
   }
   function pfPie(el, get, C){
     el.replaceChildren(); const r = pfCalc(get, 'all'); if (!r) return notReady(el, get('funds'));
@@ -364,41 +381,38 @@
     g.selectAll('path').data(arcs).join('path').attr('d', arc).style('fill', (a) => C(a.data.c)).style('stroke', 'var(--color-bg, #fff)').style('stroke-width', 2);
     g.selectAll('text.v').data(arcs).join('text').attr('class', 'v').attr('transform', (a) => `translate(${lab.centroid(a)})`).attr('text-anchor', 'middle').attr('dy', '0.35em')
       .style('fill', '#fff').style('font-weight', 600).text((a) => Math.round(a.data.w * 100 / (r.sum / 100)) + '%');
-    g.append('text').attr('text-anchor', 'middle').attr('dy', '-0.2em').style('font-size', '12px').text('期待リターン（正味・名目）');
-    g.append('text').attr('text-anchor', 'middle').attr('dy', '1.2em').style('font-size', '20px').style('font-weight', 600).style('fill', 'var(--color-fg)').text(pct(r.tot.netNom));
+    g.append('text').attr('text-anchor', 'middle').attr('dy', '-0.2em').style('font-size', '12px').text('複利の目安（名目）');
+    g.append('text').attr('text-anchor', 'middle').attr('dy', '1.2em').style('font-size', '20px').style('font-weight', 600).style('fill', 'var(--color-fg)').text(pct(r.tot.comp));
   }
   function pfTable(el, get, set){
     el.replaceChildren(); const r = pfCalc(get, set); if (!r) return;
-    const cols = ['資産（連動指数）', 'ファンド', '比率', '期待リターン（名目）', '信託報酬（税込）', '正味（名目）', '正味（実質）', 'Lipper経費率', '1年騰落率', '純資産（億円）', '資金流出入3か月（億円）', 'Lipperスコア', '買える証券会社'];
-    const th = el.createTHead().insertRow(); cols.forEach((t, i) => { const h = document.createElement('th'); h.textContent = t; if (i >= 2 && i <= 10) h.className = 'n'; th.appendChild(h); });
+    const cols = ['資産（連動指数）', 'ファンド', '比率', '期待リターン（算術・名目）', '年率ボラティリティ', '信託報酬（税込）', 'Lipper経費率', '1年騰落率', '純資産（億円）', '資金流出入3か月（億円）', 'Lipperスコア', '買える証券会社'];
+    const th = el.createTHead().insertRow(); cols.forEach((t, i) => { const h = document.createElement('th'); h.textContent = t; if (i >= 2 && i <= 9) h.className = 'n'; th.appendChild(h); });
     const tb = el.createTBody();
     r.rows.forEach((x) => { const tr = tb.insertRow(); tr.setAttribute('data-source', 'funds'); tr.setAttribute('data-where', `set=${set}&key=${x.key}`);
-      const cells = [`${x.d.asset_label}（${x.d.index}）`, x.d.fund, Math.round(x.w * 100) + '%', pct(x.gross, 1), pct(x.fee, 4).replace(/0+%$/, '%'), pct(x.netNom), pct(x.netReal), pct(+x.d.lipper_ter, 3), pct(+x.d.ret1y, 1), fmt(+x.d.aum_oku), fmt(+x.d.flow_oku), x.d.scores, x.d.brokers];
-      cells.forEach((v, i) => { const td = tr.insertCell(); td.textContent = v; if (i >= 2 && i <= 10) td.className = 'n'; if (i === 1) td.className = 'wrap'; }); });
+      const cells = [`${x.d.asset_label}（${x.d.index}）`, x.d.fund, (Math.round(x.w * 10000) / 100) + '%', pct(x.arith), pct(x.vol), pct(x.fee, 4).replace(/0+%$/, '%'), pct(x.d.lipper_ter, 3), pct(x.d.ret1y, 1), numOr(x.d.aum_oku, fmt), numOr(x.d.flow_oku, fmt), x.d.scores || '—', x.d.brokers];
+      cells.forEach((v, i) => { const td = tr.insertCell(); td.textContent = v; if (i >= 2 && i <= 9) td.className = 'n'; if (i === 1) td.className = 'wrap'; }); });
     const tr = tb.insertRow(); tr.className = 'lp-total';
-    ['ポートフォリオ', '加重平均', Math.round(r.sum) + '%', pct(r.tot.gross), pct(r.tot.fee, 3), pct(r.tot.netNom), pct(r.tot.netReal), '', '', '', '', '', ''].forEach((v, i) => { const td = tr.insertCell(); td.textContent = v; if (i >= 2 && i <= 10) td.className = 'n'; });
+    ['ポートフォリオ', '加重平均（標準偏差は相関を考慮）', r.sum + '%', pct(r.tot.arith), pct(r.tot.sd), pct(r.tot.fee, 3), '', '', '', '', '', ''].forEach((v, i) => { const td = tr.insertCell(); td.textContent = v; if (i >= 2 && i <= 9) td.className = 'n'; if (i === 1) td.className = 'wrap'; });
   }
   function pfValue(el, get){
     const r = pfCalc(get, el.getAttribute('data-set') || 'all'); if (!r) return notReady(el, get('funds'));
-    const m = el.getAttribute('data-metric'), v = {netNom: r.tot.netNom, netReal: r.tot.netReal, fee: r.tot.fee, comp: r.tot.comp, compReal: r.tot.compReal, gross: r.tot.gross, infl: r.infl}[m];
+    const m = el.getAttribute('data-metric');
     if (m === 'sum') { el.textContent = r.sum === 100 ? '' : `比率の合計が${r.sum}%です。合計100%になるように入力してください（現在は比率で按分して計算しています）。`; return; }
-    if (m === 'scenario') { el.textContent = `${r.sc.label}（${r.sc.source}）：国内株式${r.sc.japan}%・外国株式${r.sc.foreign}%、インフレ率${r.sc.inflation}%`; return; }
-    el.textContent = pct(v, m === 'fee' ? 3 : 2);
+    el.textContent = pct(r.tot[m], m === 'fee' ? 3 : 2);
   }
   function pfCompare(el, get){
     el.replaceChildren(); const a = pfCalc(get, 'all'), b = pfCalc(get, 'rakuten'); if (!a || !b) return;
-    const th = el.createTHead().insertRow(); ['組み合わせ', '加重平均の信託報酬', '正味（名目）', '正味（実質）', 'すべての口座で買える組み合わせとの差'].forEach((t, i) => { const h = document.createElement('th'); h.textContent = t; if (i) h.className = 'n'; th.appendChild(h); });
+    const th = el.createTHead().insertRow(); ['組み合わせ', '加重平均の信託報酬', '複利の目安（名目）', '同（実質）', 'すべての口座で買える組み合わせとの差'].forEach((t, i) => { const h = document.createElement('th'); h.textContent = t; if (i) h.className = 'n'; th.appendChild(h); });
     const tb = el.createTBody();
-    [['どこでも買える（eMAXIS Slimでそろえる）', a], ['楽天証券で開いた場合（楽天・プラス＋eMAXIS Slim 新興国）', b]].forEach(([n, r], i) => { const tr = tb.insertRow();
-      [n, pct(r.tot.fee, 4), pct(r.tot.netNom, 3), pct(r.tot.netReal, 3), i ? (r.tot.netNom - a.tot.netNom >= 0 ? '+' : '') + (r.tot.netNom - a.tot.netNom).toFixed(4) + '%（年）' : '基準'].forEach((v, j) => { const td = tr.insertCell(); td.textContent = v; if (j) td.className = 'n'; if (!j) td.className = 'wrap'; }); });
+    [['どこでも買える（eMAXIS Slimでそろえる）', a], ['楽天証券で開いた場合（楽天・プラス・オールカントリー＋eMAXIS Slim）', b]].forEach(([n, r], i) => { const tr = tb.insertRow();
+      [n, pct(r.tot.fee, 4), pct(r.tot.comp, 3), pct(r.tot.compReal, 3), i ? (r.tot.comp - a.tot.comp >= 0 ? '+' : '') + (r.tot.comp - a.tot.comp).toFixed(4) + '%（年）' : '基準'].forEach((v, j) => { const td = tr.insertCell(); td.textContent = v; if (j) td.className = 'n'; if (!j) td.className = 'wrap'; }); });
   }
   function setupPf(redraw){
     const sync = () => document.querySelectorAll('[data-pf]').forEach((el) => { el.value = String(PFSET[el.getAttribute('data-pf')]); });
-    document.querySelectorAll('[data-pf]').forEach((el) => el.addEventListener('input', () => { const k = el.getAttribute('data-pf'); PFSET[k] = k === 'sc' ? el.value : Math.max(0, Math.min(100, +el.value || 0)); redraw(); }));
-    document.querySelectorAll('[data-pfreset]').forEach((b) => b.addEventListener('click', () => { PFSET = Object.assign({}, PFDEF); sync(); redraw(); }));
-    document.querySelectorAll('[data-pfapply]').forEach((b) => b.addEventListener('click', () => {
-      const r = pfCalc(PFGET, 'all'); if (!r) return; const v = Math.max(0, Math.min(10, Math.floor(r.tot.comp * 2) / 2)) / 100;
-      SIMSET.r = Math.round(v * 1000) / 1000; SIMCACHE = null; document.querySelectorAll('[data-sim="r"]').forEach((s) => { s.value = String(SIMSET.r); }); redraw(); }));
+    // 子どもの配分を変えると、子どもの口座の期待リターン（ページ上部で「4:4:2」を選んでいるとき）も変わる
+    document.querySelectorAll('[data-pf]').forEach((el) => el.addEventListener('input', () => { const k = el.getAttribute('data-pf'); PFSET[k] = Math.max(0, Math.min(100, +el.value || 0)); SIMCACHE = null; redraw(); }));
+    document.querySelectorAll('[data-pfreset]').forEach((b) => b.addEventListener('click', () => { PFSET = Object.assign({}, PFDEF); SIMCACHE = null; sync(); redraw(); }));
     sync();
   }
   let PFGET = null;

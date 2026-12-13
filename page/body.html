@@ -1,7 +1,8 @@
 <div class="lp" data-read lang="ja">
   <header id="top">
     <h1 class="lp-title">ペルソナ1 ライフプラン試算</h1>
-    <div class="lp-mode"><span>金額の表示</span><select class="dash-select" data-modetoggle aria-label="金額の表示"><option value="real">実質（2026年の物価に換算）</option><option value="nom">名目（その年の金額）</option></select><span class="lp-sep"></span><span>危険資産の期待リターン（名目・年）</span><select class="dash-select" data-sim="r" aria-label="危険資産の期待リターン"><option value="0">0%</option><option value="0.005">0.5%</option><option value="0.01">1%</option><option value="0.015">1.5%</option><option value="0.02">2%</option><option value="0.025">2.5%</option><option value="0.03">3%</option><option value="0.035">3.5%</option><option value="0.04">4%</option><option value="0.045">4.5%</option><option value="0.05">5%（初期値）</option><option value="0.055">5.5%</option><option value="0.06">6%</option><option value="0.065">6.5%</option><option value="0.07">7%</option><option value="0.075">7.5%</option><option value="0.08">8%</option><option value="0.085">8.5%</option><option value="0.09">9%</option><option value="0.095">9.5%</option><option value="0.1">10%</option></select><span>（「資産配分」「こどもNISAあり」「個別株あり」「贈与を増やす」タブに反映。「ライフプラン」タブは年4%のまま）</span></div>
+    <div class="lp-mode"><span>金額の表示</span><select class="dash-select" data-modetoggle aria-label="金額の表示"><option value="real">実質（2026年の物価に換算）</option><option value="nom">名目（その年の金額）</option></select><span class="lp-sep"></span><span>危険資産の期待リターン（名目・年）</span><select class="dash-select" data-sim="r" aria-label="危険資産の期待リターン"><option value="0">0%</option><option value="0.005">0.5%</option><option value="0.01">1%</option><option value="0.015">1.5%</option><option value="0.02">2%</option><option value="0.025">2.5%</option><option value="0.03">3%</option><option value="0.035">3.5%</option><option value="0.04">4%</option><option value="0.045">4.5%</option><option value="0.05">5%</option><option value="0.055">5.5%</option><option value="0.059">5.9%（採用案・初期値）</option><option value="0.06">6%</option><option value="0.065">6.5%</option><option value="0.07">7%</option><option value="0.075">7.5%</option><option value="0.08">8%</option><option value="0.085">8.5%</option><option value="0.09">9%</option><option value="0.095">9.5%</option><option value="0.1">10%</option></select><span>（「資産配分」「こどもNISAあり」「個別株あり」「贈与を増やす」タブに反映。「ライフプラン」タブは年4%のまま）</span></div>
+    <div class="lp-mode"><span>退職前後のリスク低減</span><select class="dash-select" data-sim="gs" aria-label="リスクを下げ始める年齢"><option value="55">55歳</option><option value="60">60歳（初期値）</option><option value="65">65歳</option></select><span>から15年かけて、株式の比率を88%から</span><select class="dash-select" data-sim="ge" aria-label="最後の株式比率"><option value="88">88%のまま（下げない）</option><option value="70">70%</option><option value="50">50%（初期値）</option><option value="30">30%</option></select><span>へ（減った分は先進国債券。期待リターンもJ.P.モルガンの前提で下がる）</span><span class="lp-sep"></span><span>子どもの口座</span><select class="dash-select" data-sim="kp" aria-label="子どもの口座のポートフォリオ"><option value="1">A：全世界4・TOPIX4・新興国2（初期値）</option><option value="2">B：親と同じ（採用案）</option></select></div>
     <nav class="lp-tabs" role="tablist"><button type="button" role="tab" data-tabbtn="plan" aria-selected="true">ライフプラン</button><button type="button" role="tab" data-tabbtn="alloc" aria-selected="false">資産配分（妻）</button><button type="button" role="tab" data-tabbtn="kids" aria-selected="false">こどもNISAあり</button><button type="button" role="tab" data-tabbtn="st" aria-selected="false">個別株あり</button><button type="button" role="tab" data-tabbtn="gx" aria-selected="false">贈与を増やす</button><button type="button" role="tab" data-tabbtn="pf" aria-selected="false">危険資産ポートフォリオ</button></nav>
   </header>
 
@@ -117,8 +118,8 @@
 
   <div class="lp-tab" data-tab="alloc" hidden>
   <section id="alloc-intro">
-    <p class="lp-lead">妻の資産を安全資産と危険資産に分け、定年と退職金の受け取り（65歳末）までの積み上がり方を見ます。危険資産へは40歳になるまで毎月5万円、40歳から65歳まで毎月10万円を積み立て、NISA（非課税）の枠を先に使い、生涯枠1,800万円を超えた分は課税口座で買います。それ以外の黒字は安全資産に置きます。住宅の頭金などの大きな支出は安全資産から払い、足りない場合だけ危険資産（課税口座→NISAの順）を売ります。</p>
-    <p class="lp-note">単位は万円。収支は「ライフプラン」タブの標準シナリオの本人分。利回りは仮置きで、安全資産は名目年1.5%（利子に20.315%課税）、危険資産は初期値で名目年5%（ページ上部で変更できます。課税口座の運用益は売却時に課税、グラフは税引前の評価額）。65歳の退職金（1,500万円）は方針どおり安全資産に入れています。定年後の取り崩しや退職金の配分はこの後に検討します。</p>
+    <p class="lp-lead">妻の資産を安全資産と危険資産に分け、定年と退職金の受け取り（65歳末）までの積み上がり方を見ます。危険資産へは40歳になるまで毎月5万円、40歳から64歳（定年の前年）まで毎月10万円を積み立て、NISA（非課税）の枠を先に使い、生涯枠1,800万円を超えた分は課税口座で買います。それ以外の黒字は安全資産に置きます。住宅の頭金などの大きな支出は安全資産から払い、足りない場合だけ危険資産（課税口座→NISAの順）を売ります。</p>
+    <p class="lp-note">単位は万円。収支は「ライフプラン」タブの標準シナリオの本人分。利回りは仮置きで、安全資産は名目年1.5%（利子に20.315%課税）、危険資産は採用案のポートフォリオ（全世界株61.78%・TOPIX26.48%・先進国債券ヘッジあり6.74%・金5%）で初期値は名目年5.9%（J.P.モルガン2027年LTCMAの算術6.9%から、値動きによる目減りと信託報酬を引いた目安。ページ上部で変更できます。課税口座の運用益は売却時に課税、グラフは税引前の評価額）。65歳の退職金（1,500万円）は方針どおり安全資産に入れています。定年後の取り崩しや退職金の配分はこの後に検討します。</p>
   </section>
 
   <section id="alloc-cards" class="lp-cards">
@@ -140,7 +141,7 @@
 
   <section id="alloc-h-cards">
     <h2>夫の資産</h2>
-    <p class="lp-sub">夫も妻と同じ方針（夫が40歳になるまで毎月5万円、40歳から定年の65歳まで毎月10万円を危険資産に積み立て、残りは安全資産）で、横軸は夫の年齢です（妻より1歳上）。66歳末は妻の65歳末と同じ年で、夫の退職金（2,000万円）は65歳の年に安全資産に入っています。</p>
+    <p class="lp-sub">夫も妻と同じ方針（夫が40歳になるまで毎月5万円、40歳から64歳まで毎月10万円を危険資産に積み立て、残りは安全資産）で、横軸は夫の年齢です（妻より1歳上）。66歳末は妻の65歳末と同じ年で、夫の退職金（2,000万円）は65歳の年に安全資産に入っています。</p>
     <div class="lp-cards">
     <div class="lp-card"><span class="lp-card-label">夫の資産合計（66歳末）</span><span><span class="lp-card-value" data-draw="acard" data-source="alloc_h" data-age="66" data-metric="total">—</span><span class="lp-unit">万円</span></span></div>
     <div class="lp-card"><span class="lp-card-label">うち安全資産</span><span><span class="lp-card-value" data-draw="acard" data-source="alloc_h" data-age="66" data-metric="safe">—</span><span class="lp-unit">万円</span></span></div>
@@ -183,7 +184,7 @@
   <div class="lp-tab" data-tab="kids" hidden>
   <section id="kids-intro">
     <p class="lp-lead">「資産配分（妻）」と同じ積立方針に、子どもへの生前贈与を加えた場合です。子ども1人につき、生まれた年から毎年60万円（月5万円）をこどもNISAに贈与して積み立て、上限の600万円に達したら止めます（10年）。18歳になると成人のNISAに自動で移るので、そこから成人のつみたて投資枠の上限（年120万円）を毎年贈与し、生涯の非課税保有限度額1,800万円（こどもNISA分を含む）に達するまで続けます（10年）。贈与は夫婦の手取り収入の比率で按分します。</p>
-    <p class="lp-note">子どもの資産は使わない前提で、全額を危険資産（初期値は名目年5%、ページ上部で変更可）で運用します。年120万円の贈与は暦年贈与の非課税枠（受け取る人1人あたり年110万円）を10万円超えるため、贈与税1万円（特例税率10%）がかかり、親が負担する前提にしています。相続人への贈与は、亡くなる前7年以内の分が相続財産に足し戻されます。</p>
+    <p class="lp-note">子どもの資産は使わない前提で、全額を危険資産で運用します（ページ上部で「A：4:4:2」なら「危険資産ポートフォリオ」タブの子どもの配分から計算した年約6.1%、「B」なら親と同じ利回り）。年120万円の贈与は暦年贈与の非課税枠（受け取る人1人あたり年110万円）を10万円超えるため、贈与税1万円（特例税率10%）がかかり、親が負担する前提にしています。相続人への贈与は、亡くなる前7年以内の分が相続財産に足し戻されます。</p>
   </section>
 
   <section id="kids-sim">
@@ -193,7 +194,7 @@
     <div class="lp-simrow"><b>夫</b><select class="dash-select" data-sim="h.from" aria-label="夫の開始年齢"><option value="26">26</option><option value="27">27</option><option value="28">28</option><option value="29">29</option><option value="30">30</option><option value="31">31</option><option value="32">32</option><option value="33">33</option><option value="34">34</option><option value="35">35</option><option value="36">36</option><option value="37">37</option><option value="38">38</option><option value="39">39</option></select><span>歳から</span><select class="dash-select" data-sim="h.to" aria-label="夫の終了年齢"><option value="26">26</option><option value="27">27</option><option value="28">28</option><option value="29">29</option><option value="30">30</option><option value="31">31</option><option value="32">32</option><option value="33">33</option><option value="34">34</option><option value="35">35</option><option value="36">36</option><option value="37">37</option><option value="38">38</option><option value="39">39</option></select><span>歳まで、NISAの積立を月</span><select class="dash-select" data-sim="h.m" aria-label="夫の積立額"><option value="0">0万円</option><option value="1">1万円</option><option value="2">2万円</option><option value="3">3万円</option><option value="4">4万円</option><option value="5">5万円（変更なし）</option></select><span>にする</span></div>
     <div class="lp-simrow"><b>こどもNISA</b><span>子どもが</span><select class="dash-select" data-sim="ks" aria-label="こどもNISAの開始年齢"><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option></select><span>歳から始める（8歳までに始めれば17歳までに上限600万円に届きます）</span></div>
     <div class="lp-simrow"><b>非課税枠の贈与</b><select class="dash-select" data-sim="ga" aria-label="非課税枠の贈与"><option value="0">しない（NISA枠が埋まったら贈与を止める）</option><option value="1">NISA枠（1,800万円）が埋まった後も毎年110万円（初期設定）</option><option value="2">上に加え、こどもNISAが埋まった後〜17歳の間も毎年110万円</option></select></div>
-    <div class="lp-simrow"><b>60歳からの現金</b><span>本人の生活費の</span><select class="dash-select" data-sim="cm" aria-label="60歳からの現金"><option value="0">ルールなし（余った現金はそのまま、足りなくなってから危険資産を売る）</option><option value="6">6か月分</option><option value="12">12か月分（初期設定）</option><option value="24">24か月分</option><option value="36">36か月分</option></select><span>を保つ（超えた分は投資、足りない分は危険資産を売って補う）</span></div>
+    <div class="lp-simrow"><b>60歳からの現金</b><span>本人の生活費の</span><select class="dash-select" data-sim="cm" aria-label="60歳からの現金"><option value="0">ルールなし（余った現金はそのまま、足りなくなってから危険資産を売る）</option><option value="6">6か月分</option><option value="12">12か月分</option><option value="24">24か月分（初期設定）</option><option value="36">36か月分</option></select><span>を保つ（超えた分は投資、足りない分は危険資産を売って補う）</span></div>
     <div class="lp-simrow"><button type="button" class="lp-btn" data-simreset>初期設定に戻す</button></div>
     <div class="lp-cards">
       <div class="lp-card"><span class="lp-card-label">妻31〜37歳の夫婦の現金（安全資産）の最低額</span><span><span class="lp-card-value" data-draw="kmin">—</span><span class="lp-unit">万円</span></span><span class="lp-note">妻<span data-draw="kmin" data-part="age">—</span>歳の年末。生活費の3〜6か月分は約170〜350万円（実質）</span></div>
@@ -210,7 +211,7 @@
 
   <section id="kids-wife-chart">
     <h2>妻の資産の内訳（こどもNISAあり・25〜100歳の年末残高）</h2>
-    <p class="lp-sub">贈与の妻負担分は安全資産から出しています。カーソルを合わせると、その年の贈与額も出ます。定年（65歳）の翌年からは積み立てず、毎年の赤字（年金と生活費・医療費・介護費の差）を取り崩します。60歳からは現金を生活費の一定か月分（初期設定12か月）に保ち、超えた分は危険資産に投資、足りない分は課税口座→NISAの順に売って補います。</p>
+    <p class="lp-sub">贈与の妻負担分は安全資産から出しています。カーソルを合わせると、その年の贈与額も出ます。定年（65歳）の翌年からは積み立てず、毎年の赤字（年金と生活費・医療費・介護費の差）を取り崩します。60歳からは現金を生活費の一定か月分（初期設定24か月）に保ち、超えた分は危険資産に投資、足りない分は課税口座→NISAの順に売って補います。</p>
     <div class="lp-legend lp-legend-group"><b>安全資産</b><span><i class="lp-sw bar" data-alegend="safe_p"></i>①元本</span><span><i class="lp-sw bar" data-alegend="safe_i"></i>④利息（税引後）</span></div>
     <div class="lp-legend lp-legend-group"><b>危険資産・NISA</b><span><i class="lp-sw bar" data-alegend="nisa_p"></i>②元本（非課税）</span><span><i class="lp-sw bar" data-alegend="nisa_g"></i>⑤運用益（非課税）</span></div>
     <div class="lp-legend lp-legend-group"><b>危険資産・課税</b><span><i class="lp-sw bar" data-alegend="tax_p"></i>③元本（課税口座）</span><span><i class="lp-sw bar" data-alegend="tax_g"></i>⑥運用益（課税口座・税引前）</span></div>
@@ -219,7 +220,7 @@
 
   <section id="kids-h-cards">
     <h2>夫の資産（こどもNISAあり）</h2>
-    <p class="lp-sub">夫も妻と同じ方針（夫が40歳になるまで毎月5万円、40歳から定年の65歳まで毎月10万円を危険資産に積み立て、残りは安全資産）で、横軸は夫の年齢です（妻より1歳上）。66歳末は妻の65歳末と同じ年で、夫の退職金（2,000万円）は65歳の年に安全資産に入っています。子どもへの贈与の夫負担分（贈与税を含む）は安全資産から出しています。</p>
+    <p class="lp-sub">夫も妻と同じ方針（夫が40歳になるまで毎月5万円、40歳から64歳まで毎月10万円を危険資産に積み立て、残りは安全資産）で、横軸は夫の年齢です（妻より1歳上）。66歳末は妻の65歳末と同じ年で、夫の退職金（2,000万円）は65歳の年に安全資産に入っています。子どもへの贈与の夫負担分（贈与税を含む）は安全資産から出しています。</p>
     <div class="lp-cards">
     <div class="lp-card"><span class="lp-card-label">夫の資産合計（66歳末）</span><span><span class="lp-card-value" data-draw="acard" data-source="alloc_kids_h" data-age="66" data-metric="total">—</span><span class="lp-unit">万円</span></span></div>
     <div class="lp-card"><span class="lp-card-label">こどもNISAなしとの差（夫・66歳末）</span><span><span class="lp-card-value" data-draw="acard" data-source="alloc_kids_h" data-age="66" data-metric="diff">—</span><span class="lp-unit">万円</span></span></div>
@@ -251,7 +252,7 @@
 
   <section id="kids-chart">
     <h2>子どもの資産（こどもNISA→成人のNISA→非課税枠の贈与）</h2>
-    <p class="lp-sub">横軸は妻の年齢です。長男は妻29歳、長女は妻32歳で生まれ、長男は妻47〜56歳、長女は妻50〜59歳の間が成人のつみたて投資枠への贈与期間です。教育費の山（妻44〜55歳）と重なります。NISAの生涯枠（1,800万円）が埋まった後（長男は妻57歳、長女は妻60歳から）は、子ども1人につき毎年110万円（暦年贈与の非課税枠）を親が100歳になる年まで贈与し、子どもの課税口座で親と同じ期待リターンで運用します（評価額は税引前）。</p>
+    <p class="lp-sub">横軸は妻の年齢です。長男は妻29歳、長女は妻32歳で生まれ、長男は妻47〜56歳、長女は妻50〜59歳の間が成人のつみたて投資枠への贈与期間です。教育費の山（妻44〜55歳）と重なります。NISAの生涯枠（1,800万円）が埋まった後（長男は妻57歳、長女は妻60歳から）は、子ども1人につき毎年110万円（暦年贈与の非課税枠）を親が100歳になる年まで贈与し、子どもの課税口座でこどもNISAと同じ期待リターン（ページ上部の「子どもの口座」）で運用します（評価額は税引前）。</p>
     <div class="lp-legend lp-legend-group"><b>長男</b><span><i class="lp-sw bar" data-alegend="son_p"></i>NISA 元本（贈与額）</span><span><i class="lp-sw bar" data-alegend="son_g"></i>NISA 運用益</span><span><i class="lp-sw bar" data-alegend="son_xp"></i>課税口座 元本（非課税枠の贈与）</span><span><i class="lp-sw bar" data-alegend="son_xg"></i>課税口座 運用益</span></div>
     <div class="lp-legend lp-legend-group"><b>長女</b><span><i class="lp-sw bar" data-alegend="dau_p"></i>NISA 元本（贈与額）</span><span><i class="lp-sw bar" data-alegend="dau_g"></i>NISA 運用益</span><span><i class="lp-sw bar" data-alegend="dau_xp"></i>課税口座 元本（非課税枠の贈与）</span><span><i class="lp-sw bar" data-alegend="dau_xg"></i>課税口座 運用益</span></div>
     <div class="lp-chart" data-draw="kchart" data-source="alloc_kids" role="img" aria-label="子ども2人のNISA資産を元本と運用益に分けた積み上げ棒グラフ"></div>
@@ -337,7 +338,7 @@
 
   <div class="lp-tab" data-tab="gx" hidden>
   <section id="gx-intro">
-    <p class="lp-lead">「個別株あり」タブと同じ条件で、子どもへの生前贈与を増やした場合です。指定した年齢から妻の年間の贈与額を指定額に増やし、夫も手取りの比率で同じ比率に増えます（初期設定の額を下回る年はそのまま）。上乗せした分は子ども2人に均等に分け、子どもの課税口座で親と同じ期待リターンで運用します。</p>
+    <p class="lp-lead">「個別株あり」タブと同じ条件で、子どもへの生前贈与を増やした場合です。指定した年齢から妻の年間の贈与額を指定額に増やし、夫も手取りの比率で同じ比率に増えます（初期設定の額を下回る年はそのまま）。上乗せした分は子ども2人に均等に分け、子どもの課税口座でこどもNISAと同じ期待リターン（ページ上部の「子どもの口座」）で運用します。</p>
     <p class="lp-note">贈与税は、子ども1人ごとにその年に受け取った合計額（NISA分＋上乗せ分）から基礎控除を引き、下の表の税率で累進的に計算し、親が手取りの比率で負担します。税制の改正を見込んで、表は自由に書き換えられます（このタブの全期間に適用）。相続税は今の税率で、妻90歳時点の夫婦の金融資産（自宅を除く）に当てた概算です。亡くなる前7年分の贈与の足し戻しは含めていません。</p>
   </section>
 
@@ -378,7 +379,7 @@
 
   <section id="gx-kids">
     <h2>子どもに贈与された資産の推移</h2>
-    <p class="lp-sub">横軸は妻の年齢です。NISA（こどもNISA→大人のNISA）と、課税口座（非課税枠の贈与と上乗せ分）に分けています。どちらも親と同じ期待リターンで運用します。</p>
+    <p class="lp-sub">横軸は妻の年齢です。NISA（こどもNISA→大人のNISA）と、課税口座（非課税枠の贈与と上乗せ分）に分けています。どちらもページ上部の「子どもの口座」で選んだ期待リターンで運用します。</p>
     <div class="lp-legend lp-legend-group"><b>長男</b><span><i class="lp-sw bar" data-alegend="son_p"></i>NISA 元本</span><span><i class="lp-sw bar" data-alegend="son_g"></i>NISA 運用益</span><span><i class="lp-sw bar" data-alegend="son_xp"></i>課税口座 元本</span><span><i class="lp-sw bar" data-alegend="son_xg"></i>課税口座 運用益</span></div>
     <div class="lp-legend lp-legend-group"><b>長女</b><span><i class="lp-sw bar" data-alegend="dau_p"></i>NISA 元本</span><span><i class="lp-sw bar" data-alegend="dau_g"></i>NISA 運用益</span><span><i class="lp-sw bar" data-alegend="dau_xp"></i>課税口座 元本</span><span><i class="lp-sw bar" data-alegend="dau_xg"></i>課税口座 運用益</span></div>
     <div class="lp-chart" data-draw="kchart" data-source="alloc_gx" role="img" aria-label="贈与を増やした場合の子ども2人の資産の積み上げ棒グラフ"></div>
@@ -400,11 +401,22 @@
   </div>
 
   <div class="lp-tab" data-tab="pf" hidden>
+  <section id="pf-parent">
+    <h2>親の危険資産ポートフォリオ（採用案）</h2>
+    <p class="lp-sub">班で採用したマクロ分析の案です。期待リターンはJ.P.モルガン・アセット・マネジメント「2027年 長期資産市場予想（LTCMA、円ベース）」の値で、過去の騰落率ではありません。採用案の期待リターン6.9%は算術平均で、複利で増える目安は値動きによる目減り（σ²÷2）と信託報酬を引いた年5.9%として、各タブの初期値にしています。</p>
+    <div class="lp-cards">
+      <div class="lp-card"><span class="lp-card-label">期待リターン（算術・名目）</span><span class="lp-card-value" data-draw="pfval" data-set="parent" data-metric="arith">—</span></div>
+      <div class="lp-card"><span class="lp-card-label">年率ボラティリティ（相関を考慮）</span><span class="lp-card-value" data-draw="pfval" data-set="parent" data-metric="sd">—</span></div>
+      <div class="lp-card"><span class="lp-card-label">加重平均の信託報酬</span><span class="lp-card-value" data-draw="pfval" data-set="parent" data-metric="fee">—</span></div>
+      <div class="lp-card"><span class="lp-card-label">複利の目安（名目／実質）</span><span><span class="lp-card-value" data-draw="pfval" data-set="parent" data-metric="comp">—</span><span class="lp-unit"> ／ </span><span class="lp-card-value" data-draw="pfval" data-set="parent" data-metric="compReal">—</span></span></div>
+    </div>
+    <div class="lp-tablewrap"><table data-draw="pftable" data-source="funds" data-set="parent" data-row-key="key"></table></div>
+    <p class="lp-note">採用案の資料ではボラティリティ13.44%（過去データ）ですが、J.P.モルガンの前提（各資産の予想ボラティリティと相関）で計算すると約16.6%になります。積立額は25〜39歳が毎月5万円、40〜64歳が毎月10万円（夫婦それぞれ）。60歳からは「退職前後のリスク低減」（ページ上部）で株式を減らし先進国債券を増やします。—はLSEGリッパー資料にデータがない項目です。</p>
+  </section>
+
   <section id="pf-intro">
-    <h2>危険資産ポートフォリオ（子ども・こどもNISA）</h2>
-    <p class="lp-sub">こどもNISAはつみたて投資枠の対象商品だけを定額で積み立てます。どの証券会社で口座を開いても買えるeMAXIS Slimの3本でそろえ、比率を入力すると期待リターンを計算します。期待リターンは長期の想定値で、過去の騰落率ではありません。正味＝期待リターン−信託報酬、実質＝正味（名目）−インフレ率。</p>
-    <div class="lp-simrow"><b>期待リターンの想定</b><select class="dash-select" data-pf="sc" aria-label="期待リターンの想定"><option value="growth">成長型経済移行・継続ケース</option><option value="past30">過去30年投影ケース</option></select></div>
-    <p class="lp-note" data-draw="pfval" data-metric="scenario">—</p>
+    <h2>子どもの危険資産ポートフォリオ（こどもNISA）</h2>
+    <p class="lp-sub">こどもNISAはつみたて投資枠の対象商品だけを定額で積み立てます。どの証券会社で口座を開いても買えるeMAXIS Slimの3本でそろえ、比率を入力すると期待リターンを計算します。国内株式は親の採用案にそろえてTOPIXにしました。期待リターンとボラティリティはJ.P.モルガン2027年LTCMA（円ベース）、複利の目安は採用案の5.9%を基準に、配分による差（算術−σ²÷2−信託報酬の差）を足し引きしたものです。実質は名目−インフレ率2%。</p>
   </section>
 
   <section id="pf-main" class="lp-pfgrid">
@@ -412,7 +424,7 @@
       <div class="lp-chart lp-pfpie" data-draw="pfpie" data-source="funds" role="img" aria-label="配分の円グラフ"></div>
       <div class="lp-pfinputs">
         <label><i class="lp-sw bar" data-pflegend="0"></i><span>全世界株式（MSCI ACWI）</span><input type="number" min="0" max="100" step="5" data-pf="acwi" aria-label="全世界株式の比率"><span>%</span></label>
-        <label><i class="lp-sw bar" data-pflegend="1"></i><span>国内株式（日経平均）</span><input type="number" min="0" max="100" step="5" data-pf="n225" aria-label="国内株式の比率"><span>%</span></label>
+        <label><i class="lp-sw bar" data-pflegend="1"></i><span>国内株式（TOPIX）</span><input type="number" min="0" max="100" step="5" data-pf="topix" aria-label="国内株式の比率"><span>%</span></label>
         <label><i class="lp-sw bar" data-pflegend="2"></i><span>新興国株式（MSCIエマージング）</span><input type="number" min="0" max="100" step="5" data-pf="em" aria-label="新興国株式の比率"><span>%</span></label>
         <p class="lp-warn" data-draw="pfval" data-metric="sum"></p>
         <button type="button" class="lp-btn" data-pfreset>初期値（40:40:20）に戻す</button>
@@ -420,20 +432,20 @@
     </div>
     <div class="lp-pfright">
       <div class="lp-cards">
-        <div class="lp-card"><span class="lp-card-label">期待リターン（正味・名目）</span><span class="lp-card-value" data-draw="pfval" data-metric="netNom">—</span></div>
-        <div class="lp-card"><span class="lp-card-label">期待リターン（正味・実質）</span><span class="lp-card-value" data-draw="pfval" data-metric="netReal">—</span></div>
+        <div class="lp-card"><span class="lp-card-label">期待リターン（算術・名目）</span><span class="lp-card-value" data-draw="pfval" data-metric="arith">—</span></div>
+        <div class="lp-card"><span class="lp-card-label">年率ボラティリティ（相関を考慮）</span><span class="lp-card-value" data-draw="pfval" data-metric="sd">—</span></div>
         <div class="lp-card"><span class="lp-card-label">加重平均の信託報酬</span><span class="lp-card-value" data-draw="pfval" data-metric="fee">—</span></div>
-        <div class="lp-card"><span class="lp-card-label">長期の複利ベースの目安（名目／実質）</span><span><span class="lp-card-value" data-draw="pfval" data-metric="comp">—</span><span class="lp-unit"> ／ </span><span class="lp-card-value" data-draw="pfval" data-metric="compReal">—</span></span></div>
+        <div class="lp-card"><span class="lp-card-label">複利の目安（名目／実質）</span><span><span class="lp-card-value" data-draw="pfval" data-metric="comp">—</span><span class="lp-unit"> ／ </span><span class="lp-card-value" data-draw="pfval" data-metric="compReal">—</span></span></div>
       </div>
-      <p class="lp-note">複利ベースの目安は、毎年の値動きで複利の伸びが平均より下がる分（株式中心で約1.5%）を保守的に差し引いた値です。<button type="button" class="lp-btn" data-pfapply>この目安を上部の「危険資産の期待リターン」に反映（0.5%刻みで切り下げ）</button></p>
+      <p class="lp-note">ページ上部の「子どもの口座」で「A」を選ぶと、この複利の目安（名目）が子どもの口座の利回りになります（比率を変えると各タブにすぐ反映）。</p>
       <div class="lp-tablewrap"><table data-draw="pftable" data-source="funds" data-set="all" data-row-key="key"></table></div>
-      <p class="lp-note">信託報酬は運用会社・販売会社の公表値（税込）、Lipper経費率・1年騰落率（2025年3月末〜2026年3月末）・純資産・資金流出入・Lipperスコア（収益一貫性／経費率／トータルリターン／元本保全性）はLSEGリッパー資料（2026年3月時点）より。</p>
+      <p class="lp-note">信託報酬は運用会社・販売会社の公表値（税込）、Lipper経費率・1年騰落率（2025年3月末〜2026年3月末）・純資産・資金流出入・Lipperスコア（収益一貫性／経費率／トータルリターン／元本保全性）はLSEGリッパー資料（2026年3月時点）より。—は資料にデータがない項目です。</p>
     </div>
   </section>
 
   <section id="pf-note">
     <h2>補足：特定の証券会社で開いた場合</h2>
-    <p class="lp-sub">楽天証券で口座を開くと、同じ指数に連動する楽天・プラスシリーズ（楽天証券向け）も選べます。新興国株式は楽天・プラスにリッパー資料のデータがないため、eMAXIS Slimのままにしています。比率は上で入力したものを使います。</p>
+    <p class="lp-sub">楽天証券で口座を開くと、同じ指数に連動する楽天・プラスシリーズ（楽天証券向け）も選べます。TOPIXと新興国株式はeMAXIS Slimのままにしています。比率は上で入力したものを使います。</p>
     <div class="lp-tablewrap"><table data-draw="pftable" data-source="funds" data-set="rakuten" data-row-key="key"></table></div>
     <h3 class="lp-h3">どこでも買える組み合わせとの差</h3>
     <div class="lp-tablewrap"><table data-draw="pfcompare" data-source="funds" data-row-key="name"></table></div>
